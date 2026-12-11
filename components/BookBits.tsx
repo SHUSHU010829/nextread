@@ -43,6 +43,21 @@ export function ScoreBadge({ score }: { score: number }) {
   );
 }
 
+/** 未讀書單用的簡潔列：書名、作者、推薦分數與加入日期。 */
+export function WantRow({ book, onClick }: { book: Book; onClick: () => void }) {
+  return (
+    <button className="row" onClick={onClick}>
+      <Cover src={book.cover_url} title={book.title} />
+      <span className="main">
+        <span className="t">{book.title}</span>
+        {book.author && <span className="a">{book.author}</span>}
+      </span>
+      {book.rec_score !== null && <span className="tag score">推薦 {book.rec_score}</span>}
+      <span className="tag date">{book.created_at.slice(0, 10)} 加入</span>
+    </button>
+  );
+}
+
 export function BookRow({ book, onClick }: { book: Book; onClick: () => void }) {
   return (
     <button className="row" onClick={onClick}>

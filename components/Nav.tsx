@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBook, IconSparkle, IconUser } from "./icons";
+import { IconBook, IconLogo, IconSparkle, IconUser } from "./icons";
 
 const ITEMS = [
   { href: "/", label: "推薦", Icon: IconSparkle },
@@ -16,7 +16,7 @@ export default function Nav() {
   return (
     <nav className="nav" aria-label="主選單">
       <Link href="/" className="nav-logo" aria-label="nextread 首頁">
-        <span>n</span>
+        <IconLogo />
       </Link>
       <div className="nav-items">
         {ITEMS.map(({ href, label, Icon }) => {

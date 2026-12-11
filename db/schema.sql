@@ -13,8 +13,14 @@ CREATE TABLE IF NOT EXISTS books (
   status      text NOT NULL DEFAULT 'want' CONSTRAINT books_status_check CHECK (status IN ('want', 'reading', 'read', 'dropped')),
   -- 2 超級喜歡 / 1 喜歡 / 0 沒想法 / -1 不喜歡；只有完讀、棄讀可以評價
   rating      smallint CONSTRAINT books_rating_check CHECK (rating IN (-1, 0, 1, 2)),
+  started_at  date,
   finished_at date,
   note        text NOT NULL DEFAULT '',
+  -- 手帳：重點句與三個引導問題
+  highlight    text NOT NULL DEFAULT '',
+  why_read     text NOT NULL DEFAULT '',
+  one_line     text NOT NULL DEFAULT '',
+  recommend_to text NOT NULL DEFAULT '',
   -- 加入想讀時的推薦分數、理由、時間
   rec_score   smallint CHECK (rec_score BETWEEN 0 AND 100),
   rec_reason  text NOT NULL DEFAULT '',

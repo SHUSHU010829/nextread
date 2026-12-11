@@ -17,8 +17,18 @@ export interface Book {
   categories: string[];
   status: Status;
   rating: Rating;
+  /** 起讀日（YYYY-MM-DD），沒有則為 null。 */
+  started_at: string | null;
   finished_at: string | null;
   note: string;
+  /** 代表這本書的重點句，手帳上以螢光筆呈現。 */
+  highlight: string;
+  /** 為什麼想讀這本書？ */
+  why_read: string;
+  /** 用一句話說明這本書。 */
+  one_line: string;
+  /** 我會推薦這本書給誰？ */
+  recommend_to: string;
   /** 加入想讀時的推薦分數（0–100），沒有則為 null。 */
   rec_score: number | null;
   /** 加入想讀時的推薦理由。 */
@@ -39,8 +49,14 @@ export interface BookInput {
   categories: string[];
   status: Status;
   rating: Rating;
+  /** YYYY-MM-DD；空字串代表沒有。 */
+  started_at: string;
   finished_at: string;
   note: string;
+  highlight: string;
+  why_read: string;
+  one_line: string;
+  recommend_to: string;
   rec_score: number | null;
   rec_reason: string;
   /** ISO 時間；空字串代表沒有。 */

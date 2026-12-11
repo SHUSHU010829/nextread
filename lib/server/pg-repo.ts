@@ -44,11 +44,20 @@ export const MIGRATIONS: string[][] = [
     `ALTER TABLE books ADD COLUMN IF NOT EXISTS rec_reason text NOT NULL DEFAULT ''`,
     `ALTER TABLE books ADD COLUMN IF NOT EXISTS rec_at timestamptz`,
   ],
+  // 3：手帳欄位（起讀日、重點句、三個引導問題）
+  [
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS started_at date`,
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS highlight text NOT NULL DEFAULT ''`,
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS why_read text NOT NULL DEFAULT ''`,
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS one_line text NOT NULL DEFAULT ''`,
+    `ALTER TABLE books ADD COLUMN IF NOT EXISTS recommend_to text NOT NULL DEFAULT ''`,
+  ],
 ];
 
 // 日期以文字取出，避免時區轉換把日期變成前一天
 const COLUMNS = `id::text AS id, title, author, isbn, cover_url, description, categories, status, rating,
-  finished_at::text AS finished_at, note, rec_score, rec_reason, rec_at, created_at, updated_at`;
+  started_at::text AS started_at, finished_at::text AS finished_at, note,
+  highlight, why_read, one_line, recommend_to, rec_score, rec_reason, rec_at, created_at, updated_at`;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,8 +78,13 @@ function toBook(r: Record<string, unknown>): Book {
     categories: (r.categories as string[] | null) ?? [],
     status: r.status as Status,
     rating: r.rating === null || r.rating === undefined ? null : (Number(r.rating) as Book["rating"]),
+    started_at: (r.started_at as string | null) ?? null,
     finished_at: (r.finished_at as string | null) ?? null,
     note: String(r.note ?? ""),
+    highlight: String(r.highlight ?? ""),
+    why_read: String(r.why_read ?? ""),
+    one_line: String(r.one_line ?? ""),
+    recommend_to: String(r.recommend_to ?? ""),
     rec_score: r.rec_score === null || r.rec_score === undefined ? null : Number(r.rec_score),
     rec_reason: String(r.rec_reason ?? ""),
     rec_at: r.rec_at ? iso(r.rec_at) : null,
@@ -81,12 +95,13 @@ function toBook(r: Record<string, unknown>): Book {
 
 const isUniqueViolation = (e: unknown) => (e as { code?: string } | null)?.code === "23505";
 
-const insertSql = `INSERT INTO books (title, author, isbn, cover_url, description, categories, status, rating, finished_at, note,
-    rec_score, rec_reason, rec_at, created_at)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, COALESCE($14::timestamptz, now()))`;
+const insertSql = `INSERT INTO books (title, author, isbn, cover_url, description, categories, status, rating,
+    started_at, finished_at, note, highlight, why_read, one_line, recommend_to, rec_score, rec_reason, rec_at, created_at)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, COALESCE($19::timestamptz, now()))`;
 
 function insertParams(r: BookRow): unknown[] {
-  return [r.title, r.author, r.isbn, r.cover_url, r.description, r.categories, r.status, r.rating, r.finished_at, r.note,
+  return [r.title, r.author, r.isbn, r.cover_url, r.description, r.categories, r.status, r.rating,
+    r.started_at, r.finished_at, r.note, r.highlight, r.why_read, r.one_line, r.recommend_to,
     r.rec_score, r.rec_reason, r.rec_at, r.created_at ?? null];
 }
 
@@ -151,11 +166,13 @@ export class PgRepo implements BookRepo {
     try {
       const rows = await this.sql.query(
         `UPDATE books SET title = $1, author = $2, isbn = $3, cover_url = $4, description = $5, categories = $6,
-           status = $7, rating = $8, finished_at = $9, note = $10, rec_score = $11, rec_reason = $12, rec_at = $13,
+           status = $7, rating = $8, started_at = $9, finished_at = $10, note = $11, highlight = $12, why_read = $13,
+           one_line = $14, recommend_to = $15, rec_score = $16, rec_reason = $17, rec_at = $18,
            updated_at = now()
-         WHERE id = $14 RETURNING ${COLUMNS}`,
+         WHERE id = $19 RETURNING ${COLUMNS}`,
         [row.title, row.author, row.isbn, row.cover_url, row.description, row.categories, row.status, row.rating,
-          row.finished_at, row.note, row.rec_score, row.rec_reason, row.rec_at, id],
+          row.started_at, row.finished_at, row.note, row.highlight, row.why_read, row.one_line, row.recommend_to,
+          row.rec_score, row.rec_reason, row.rec_at, id],
       );
       if (!rows.length) throw notFound();
       return toBook(rows[0]);

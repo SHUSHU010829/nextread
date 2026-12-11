@@ -22,8 +22,14 @@ function line(b: Book): string {
   if (b.categories.length) parts.push(`分類：${b.categories.slice(0, 4).join("、")}`);
   if (b.status === "dropped") parts.push("棄讀（沒讀完）");
   let s = "- " + parts.join(" / ");
-  const note = b.note.trim().replace(/\s+/g, " ");
-  if (note) s += `\n  心得：${note.length > NOTE_LIMIT ? note.slice(0, NOTE_LIMIT) + "…" : note}`;
+  const add = (label: string, text: string) => {
+    const t = text.trim().replace(/\s+/g, " ");
+    if (t) s += `\n  ${label}：${t.length > NOTE_LIMIT ? t.slice(0, NOTE_LIMIT) + "…" : t}`;
+  };
+  add("心得", b.note);
+  add("重點句", b.highlight);
+  add("一句話", b.one_line);
+  add("推薦給", b.recommend_to);
   return s;
 }
 
@@ -48,6 +54,7 @@ export const SYSTEM_PROMPT = `你是使用者的私人選書顧問，根據他�
 - 「超級喜歡」是最強的正面訊號，份量大約是「喜歡」的兩倍；「喜歡」是正面訊號，「不喜歡」是負面訊號，「沒想法」是輕微的負面訊號。
 - 標示「棄讀」的書代表沒讀完就放棄，比單純不喜歡更能說明他不想要什麼。
 - 心得說明了喜歡或不喜歡的原因，比書名和分類更重要。
+- 「重點句」是他自己畫下來的句子，「一句話」「推薦給」是他讀完後的歸納，最能看出這本書打動他的地方。
 - 只談確實存在的書；不確定一本書是否存在或不了解內容時，要老實說，不要編造。
 - 用繁體中文回答，理由要具體點出是跟哪幾本已評價的書相似或不同。`;
 

@@ -47,6 +47,10 @@ function validDate(d: string): boolean {
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
+/** 重點句與三個引導問題的長度上限。 */
+const HIGHLIGHT_LIMIT = 300;
+const ANSWER_LIMIT = 1000;
+
 export type BookRow = {
   title: string;
   author: string;
@@ -56,8 +60,13 @@ export type BookRow = {
   categories: string[];
   status: Status;
   rating: 2 | 1 | 0 | -1 | null;
+  started_at: string | null;
   finished_at: string | null;
   note: string;
+  highlight: string;
+  why_read: string;
+  one_line: string;
+  recommend_to: string;
   rec_score: number | null;
   rec_reason: string;
   rec_at: string | null;
@@ -110,6 +119,13 @@ export function toRow(input: unknown): BookRow {
     finished = rawDate;
   }
 
+  let started: string | null = null;
+  const rawStart = str(v.started_at);
+  if (rawStart) {
+    if (!validDate(rawStart)) throw new ValidationError("起讀日期格式需為 YYYY-MM-DD");
+    started = rawStart;
+  }
+
   return {
     title,
     author: str(v.author),
@@ -119,8 +135,13 @@ export function toRow(input: unknown): BookRow {
     categories: cleanCategories(v.categories),
     status,
     rating,
+    started_at: started,
     finished_at: finished,
     note: str(v.note),
+    highlight: str(v.highlight).slice(0, HIGHLIGHT_LIMIT),
+    why_read: str(v.why_read).slice(0, ANSWER_LIMIT),
+    one_line: str(v.one_line).slice(0, ANSWER_LIMIT),
+    recommend_to: str(v.recommend_to).slice(0, ANSWER_LIMIT),
     rec_score: recScore,
     rec_reason: str(v.rec_reason).slice(0, 1000),
     rec_at: recAt,
@@ -158,13 +179,19 @@ function parseRating(v: unknown): BookRow["rating"] {
 export function importItemToRow(item: unknown): BookRow {
   if (!item || typeof item !== "object") throw new ValidationError("資料格式錯誤");
   const v = item as Record<string, unknown>;
-  let finished = str(v.finished_at) || str(v.finishedAt);
-  if (finished.length > 10) finished = finished.slice(0, 10); // ISO 時間只取日期
+  const day = (a: unknown, b: unknown) => {
+    const d = str(a) || str(b);
+    return d.length > 10 ? d.slice(0, 10) : d; // ISO 時間只取日期
+  };
   const row = toRow({
     ...v,
     status: v.status || "read",
     rating: parseRating(v.rating),
-    finished_at: finished,
+    finished_at: day(v.finished_at, v.finishedAt),
+    started_at: day(v.started_at, v.startedAt),
+    why_read: str(v.why_read) || str(v.whyRead),
+    one_line: str(v.one_line) || str(v.oneLine),
+    recommend_to: str(v.recommend_to) || str(v.recommendTo),
   });
   const created = str(v.created_at) || str(v.createdAt);
   if (created && !Number.isNaN(Date.parse(created)) && /^\d{4}-\d{2}-\d{2}T/.test(created)) {

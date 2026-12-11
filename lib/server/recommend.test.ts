@@ -6,7 +6,8 @@ import { CHAT_MAX_TURNS, clampScore, dropOwned, MIN_RATED, ratedCount, recommend
 function book(p: Partial<Book>): Book {
   return {
     id: "x", title: "x", author: "", isbn: null, cover_url: "", description: "", categories: [],
-    status: "read", rating: null, finished_at: null, note: "", rec_score: null, rec_reason: "", rec_at: null, created_at: "", updated_at: "", ...p,
+    status: "read", rating: null, started_at: null, finished_at: null, note: "", highlight: "", why_read: "", one_line: "",
+    recommend_to: "", rec_score: null, rec_reason: "", rec_at: null, created_at: "", updated_at: "", ...p,
   };
 }
 
@@ -82,4 +83,12 @@ test("shelfPrompt includes super-like and dropped books", () => {
   assert.match(p, /【超級喜歡】.*\n- 《竹林姊妹》/);
   assert.match(p, /【不喜歡】\n- 《Rewire》 \/ 棄讀（沒讀完）/);
   assert.match(p, /【想讀清單】\n《想讀的書》/);
+});
+
+test("shelfPrompt 會帶上重點句與一句話", () => {
+  const p = shelfPrompt([book({ title: "原子習慣", rating: 2, highlight: "每天進步 1%", one_line: "談習慣的書", recommend_to: "想改變的人", why_read: "不會出現" })]);
+  assert.match(p, /重點句：每天進步 1%/);
+  assert.match(p, /一句話：談習慣的書/);
+  assert.match(p, /推薦給：想改變的人/);
+  assert.ok(!p.includes("不會出現"));
 });
