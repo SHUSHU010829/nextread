@@ -73,7 +73,7 @@ export default function ShelfPage() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">nextread</p>
+          <p className="eyebrow">Bookshelf</p>
           <h1>書櫃</h1>
           <p className="sub">
             {books ? `共 ${stats.total} 本 · 完讀 ${stats.read} · 在讀 ${stats.reading} · 想讀 ${stats.want}` : " "}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>NextRead・我的閱讀</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/shushu/components/bundle.css">
+<script src="ds/shushu/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#f5f1e8;--bg-surface:#fbf9f4;--bg-sunken:#ebe5d8;--border-subtle:#ddd5c5;--border-control:#8f877b;--ink:#2b2a26;--ink-muted:#5c5850;--ink-subtle:#6b665d;--brand:#4a6b4f;--brand-hover:#3c5841;--brand-subtle:#e1e9db;--on-brand:#fbf9f4;--focus-ring:#4a6b4f;--navy:#34465f;--navy-subtle:#e1e6ed;--danger:#a8352a;--danger-subtle:#f6e3dd;--warning:#85590f;--warning-subtle:#f3e8d2;--material-oat:#dccfb6;--material-khaki:#b5a684;--material-wood:#c7a47c;--material-concrete:#a9a59d;--material-brick:#b5684e;--material-dusty-blue:#9aa9b6;--material-dusty-rose:#c9aaa2;--shadow-sm:0 1px 2px rgba(74,62,44,.06);--shadow-lg:0 10px 30px rgba(74,62,44,.12);--font-serif:"Noto Serif TC","Songti TC",Georgia,serif;--font-sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;--font-mono:"IBM Plex Mono","Noto Sans TC",ui-monospace,Menlo,monospace;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--radius-sm:2px;--radius-md:4px;--radius-lg:6px;--radius-full:9999px}
+.nr-dark{--bg-canvas:#1b1a17;--bg-surface:#23221e;--bg-sunken:#151412;--border-subtle:#34322d;--border-control:#716b61;--ink:#ede8de;--ink-muted:#b5aea2;--ink-subtle:#958e82;--brand:#9cbf9a;--brand-hover:#b3d1b0;--brand-subtle:#273325;--on-brand:#16201a;--focus-ring:#9cbf9a;--navy:#a3b6d1;--navy-subtle:#1f2632;--danger:#e8907f;--danger-subtle:#33201b;--warning:#d9b064;--warning-subtle:#30271a;--material-oat:#4a4336;--material-khaki:#7d7259;--material-wood:#9a7b57;--material-concrete:#6e6b65;--material-brick:#a8624b;--material-dusty-blue:#5f6e7c;--material-dusty-rose:#866c66;--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 10px 30px rgba(0,0,0,.5)}
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--brand-hover)}
+.t-display{margin:0;font:600 44px/56px var(--font-serif);letter-spacing:.02em}
+.t-h1{margin:0;font:600 30px/42px var(--font-serif);letter-spacing:.02em}
+.t-h2{margin:0;font:600 22px/32px var(--font-serif);letter-spacing:.02em}
+.t-h3{margin:0;font:500 17px/26px var(--font-sans)}
+.t-body{margin:0;font:400 15px/26px var(--font-sans);letter-spacing:.02em}
+.t-body-sm{margin:0;font:400 13px/21px var(--font-sans);letter-spacing:.02em}
+.t-label{margin:0;font:500 13px/20px var(--font-sans);letter-spacing:.02em}
+.t-data{font:500 14px/20px var(--font-mono);font-variant-numeric:tabular-nums}
+.t-overline{margin:0;font:500 11px/16px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+.nav-link{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--radius-md);color:var(--ink-muted);text-decoration:none;font:500 15px/24px var(--font-sans);letter-spacing:.02em;transition:background-color 150ms cubic-bezier(.25,.1,.25,1)}
+.nav-link:hover{background:var(--bg-surface);color:var(--ink)}
+.nav-link[aria-current="page"]{background:var(--brand-subtle);color:var(--brand)}
+.nav-link svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brand-link{color:var(--ink);text-decoration:none}
+.brand-link:hover{color:var(--ink)}
+</style>
+</helmet>
+<div class="nr-root {{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--bg-canvas); color: var(--ink); font-family: var(--font-sans)">
+<nav aria-label="主要導覽" style="flex: 1 1 232px; box-sizing: border-box; padding: var(--space-8) var(--space-3); background: var(--bg-sunken); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-6)">
+<a class="brand-link" href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 0 var(--space-3)">
+<span class="t-h2">NextRead</span>
+<span class="t-overline">READING LOG</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<a class="nav-link" href="Main.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>推薦</a>
+<a class="nav-link" href="Shelf-Journal.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg>書櫃</a>
+<a class="nav-link" href="Me.dc.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>我的</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8)">
+<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-8)">
+<header style="display: flex; flex-direction: column; gap: var(--space-1)">
+<p class="t-overline">MY READING</p>
+<h1 class="t-display">我的閱讀</h1>
+<p class="t-body" style="color: var(--ink-muted)"><span class="t-data">2026</span> 年已完讀 <span class="t-data">11</span> 本</p>
+</header>
+<section aria-labelledby="overview-title" style="display: flex; flex-direction: column; gap: var(--space-4)">
+<h2 id="overview-title" class="t-h2">總覽</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3)">
+<sc-for list="{{stats}}" as="st" hint-placeholder-count="6">
+<x-import component-from-global-scope="SHUSHU.Card" padding="sm">
+<p class="t-h1" style="color: var(--ink); font-variant-numeric: tabular-nums">{{st.value}}</p>
+<p class="t-body-sm" style="color: var(--ink-muted)">{{st.label}}</p>
+</x-import>
+</sc-for>
+</div>
+<x-import component-from-global-scope="SHUSHU.Card" title="評價分布" description="已評價的 12 本，按喜歡程度分。">
+<div style="display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-2)">
+<div role="img" aria-label="超級喜歡 2 本、喜歡 7 本、沒想法 2 本、不喜歡 1 本" style="display: flex; gap: 2px; height: 12px; border-radius: var(--radius-sm); overflow: hidden">
+<sc-for list="{{dist}}" as="d" hint-placeholder-count="4">
+<span style="flex: {{d.n}} 1 0px; background: var(--{{d.token}})"></span>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-6)">
+<sc-for list="{{dist}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: var(--space-2)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: var(--radius-sm); background: var(--{{d.token}})"></span>
+<span class="t-body-sm" style="color: var(--ink-muted)">{{d.label}}</span>
+<span class="t-data" style="color: var(--ink)">{{d.n}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</x-import>
+</section>
+<section aria-labelledby="data-title" style="display: flex; flex-direction: column; gap: var(--space-4)">
+<h2 id="data-title" class="t-h2">資料與設定</h2>
+<div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 class="t-h3">夜晚模式</h3>
+<p class="t-body-sm" style="color: var(--ink-muted)">換成深色主題，晚上睡前翻書單比較不刺眼。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Switch" label="深色主題" checked="{{dark}}" on-change="{{toggleDark}}"></x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 class="t-h3">補資料</h3>
+<p class="t-body-sm" style="color: var(--ink-muted)">每本書都有封面和簡介了。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Tag" dot="{{yes}}" tone="brand">已完成</x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 class="t-h3">匯入</h3>
+<p class="t-body-sm" style="color: var(--ink-muted)">從 JSON 匯入書籍（artifact 書櫃或本系統的備份）。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Button">選擇檔案</x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 class="t-h3">匯出 JSON 備份</h3>
+<p class="t-body-sm" style="color: var(--ink-muted)">下載整個書櫃，之後可以直接用「匯入」匯回來。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Button" icon="download">匯出 JSON</x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 class="t-h3">登出</h3>
+<p class="t-body-sm" style="color: var(--ink-muted)">登出後，這台裝置需要重新輸入密碼。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Button" variant="ghost">登出</x-import>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    var self = this;
+    var dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    return {
+      themeClass: dark ? 'nr-dark' : '',
+      dark: dark,
+      yes: true,
+      toggleDark: function (e) { self.setState({ dark: e.target.checked }); },
+      stats: [
+        { value: '12', label: '全部' },
+        { value: '11', label: '完讀' },
+        { value: '0', label: '在讀' },
+        { value: '0', label: '想讀' },
+        { value: '1', label: '棄讀' },
+        { value: '12', label: '已評價' }
+      ],
+      dist: [
+        { label: '超級喜歡', n: 2, token: 'brand' },
+        { label: '喜歡', n: 7, token: 'navy' },
+        { label: '沒想法', n: 2, token: 'material-khaki' },
+        { label: '不喜歡', n: 1, token: 'material-dusty-rose' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

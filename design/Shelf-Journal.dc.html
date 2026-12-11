@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>NextRead・書櫃</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/shushu/components/bundle.css">
+<script src="ds/shushu/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#f5f1e8;--bg-surface:#fbf9f4;--bg-sunken:#ebe5d8;--border-subtle:#ddd5c5;--border-control:#8f877b;--ink:#2b2a26;--ink-muted:#5c5850;--ink-subtle:#6b665d;--brand:#4a6b4f;--brand-hover:#3c5841;--brand-subtle:#e1e9db;--on-brand:#fbf9f4;--focus-ring:#4a6b4f;--navy:#34465f;--navy-subtle:#e1e6ed;--danger:#a8352a;--danger-subtle:#f6e3dd;--warning:#85590f;--warning-subtle:#f3e8d2;--material-oat:#dccfb6;--material-khaki:#b5a684;--material-wood:#c7a47c;--material-concrete:#a9a59d;--material-brick:#b5684e;--material-dusty-blue:#9aa9b6;--material-dusty-rose:#c9aaa2;--shadow-sm:0 1px 2px rgba(74,62,44,.06);--shadow-lg:0 10px 30px rgba(74,62,44,.12);--font-serif:"Noto Serif TC","Songti TC",Georgia,serif;--font-sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;--font-mono:"IBM Plex Mono","Noto Sans TC",ui-monospace,Menlo,monospace;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--radius-sm:2px;--radius-md:4px;--radius-lg:6px;--radius-full:9999px}
+.nr-dark{--bg-canvas:#1b1a17;--bg-surface:#23221e;--bg-sunken:#151412;--border-subtle:#34322d;--border-control:#716b61;--ink:#ede8de;--ink-muted:#b5aea2;--ink-subtle:#958e82;--brand:#9cbf9a;--brand-hover:#b3d1b0;--brand-subtle:#273325;--on-brand:#16201a;--focus-ring:#9cbf9a;--navy:#a3b6d1;--navy-subtle:#1f2632;--danger:#e8907f;--danger-subtle:#33201b;--warning:#d9b064;--warning-subtle:#30271a;--material-oat:#4a4336;--material-khaki:#7d7259;--material-wood:#9a7b57;--material-concrete:#6e6b65;--material-brick:#a8624b;--material-dusty-blue:#5f6e7c;--material-dusty-rose:#866c66;--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 10px 30px rgba(0,0,0,.5)}
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--brand-hover)}
+.t-display{margin:0;font:600 44px/56px var(--font-serif);letter-spacing:.02em}
+.t-h1{margin:0;font:600 30px/42px var(--font-serif);letter-spacing:.02em}
+.t-h2{margin:0;font:600 22px/32px var(--font-serif);letter-spacing:.02em}
+.t-h3{margin:0;font:500 17px/26px var(--font-sans)}
+.t-body{margin:0;font:400 15px/26px var(--font-sans);letter-spacing:.02em}
+.t-body-sm{margin:0;font:400 13px/21px var(--font-sans);letter-spacing:.02em}
+.t-label{margin:0;font:500 13px/20px var(--font-sans);letter-spacing:.02em}
+.t-data{font:500 14px/20px var(--font-mono);font-variant-numeric:tabular-nums}
+.t-overline{margin:0;font:500 11px/16px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+.nav-link{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--radius-md);color:var(--ink-muted);text-decoration:none;font:500 15px/24px var(--font-sans);letter-spacing:.02em;transition:background-color 150ms cubic-bezier(.25,.1,.25,1)}
+.nav-link:hover{background:var(--bg-surface);color:var(--ink)}
+.nav-link[aria-current="page"]{background:var(--brand-subtle);color:var(--brand)}
+.nav-link svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brand-link{color:var(--ink);text-decoration:none}
+.brand-link:hover{color:var(--ink)}
+</style>
+</helmet>
+<div class="nr-root {{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--bg-canvas); color: var(--ink); font-family: var(--font-sans)">
+<nav aria-label="主要導覽" style="flex: 1 1 232px; box-sizing: border-box; padding: var(--space-8) var(--space-3); background: var(--bg-sunken); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-6)">
+<a class="brand-link" href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 0 var(--space-3)">
+<span class="t-h2">NextRead</span>
+<span class="t-overline">READING LOG</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<a class="nav-link" href="Main.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>推薦</a>
+<a class="nav-link" href="Shelf-Journal.dc.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg>書櫃</a>
+<a class="nav-link" href="Me.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>我的</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8)">
+<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-8)">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4)">
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<p class="t-overline">BOOKSHELF</p>
+<h1 class="t-display">書櫃</h1>
+<p class="t-body" style="color: var(--ink-muted)">共 <span class="t-data">12</span> 本・完讀 <span class="t-data">11</span>・在讀 <span class="t-data">0</span>・想讀 <span class="t-data">0</span></p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Button" icon="plus">新增書籍</x-import>
+</header>
+<section aria-labelledby="unread-title" style="display: flex; flex-direction: column; gap: var(--space-4)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3)">
+<h2 id="unread-title" class="t-h2">未讀書單</h2>
+<p class="t-body-sm" style="color: var(--ink-muted)">手上還沒讀的書 <span class="t-data">0</span> 本・有推薦分數的排前面</p>
+</div>
+<div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg)">
+<x-import component-from-global-scope="SHUSHU.EmptyState" icon="inbox" title="還沒有想讀的書" description="在推薦頁按「加入想讀」，推薦分數和理由會一起存下來。"></x-import>
+</div>
+</section>
+<section aria-labelledby="journal-title" style="display: flex; flex-direction: column; gap: var(--space-4)">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4)">
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<h2 id="journal-title" class="t-h2">閱讀手帳</h2>
+<p class="t-body-sm" style="color: var(--ink-muted)">讀完和棄讀的書，從最早讀的開始往後翻。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Tabs" items="{{viewTabs}}" default-value="journal"></x-import>
+</div>
+<div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr))">
+<sc-for list="{{pages}}" as="page" hint-placeholder-count="2">
+<div style="box-sizing: border-box; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); border-right: 1px solid {{page.rule}}">
+<sc-for list="{{page.entries}}" as="e" hint-placeholder-count="2">
+<article style="display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-6); border-bottom: 1px solid var(--border-subtle)">
+<div style="display: flex; gap: var(--space-4); align-items: flex-start">
+<div aria-hidden="true" style="position: relative; flex: none; width: 56px; height: 84px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--material-{{e.m}}); overflow: hidden">
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: rgba(43, 42, 38, 0.08)"></span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3)">
+<h3 class="t-h3">{{e.title}}</h3>
+<span class="t-data" style="color: var(--ink-subtle)">{{e.date}}</span>
+</div>
+<p class="t-body-sm" style="color: var(--ink-muted)">{{e.author}}</p>
+<div style="display: flex; gap: var(--space-3); margin-top: var(--space-1)">
+<x-import component-from-global-scope="SHUSHU.Tag" dot="{{e.dot}}" tone="{{e.tone}}">{{e.ratingLabel}}</x-import>
+</div>
+</div>
+</div>
+<sc-if value="{{e.hasQuote}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<p class="t-overline">UNDERLINED</p>
+<p class="t-body" style="color: var(--ink)"><span style="background: var(--brand-subtle); padding: 2px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone">{{e.quote}}</span></p>
+</div>
+</sc-if>
+<sc-if value="{{e.noQuote}}" hint-placeholder-val="{{true}}">
+<p class="t-body-sm" style="color: var(--ink-subtle)">還沒畫下代表這本書的句子</p>
+</sc-if>
+<p class="t-body" style="color: var(--ink); max-width: 36em">{{e.note}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2)">
+<p class="t-body-sm" style="color: var(--ink-subtle)">還沒寫下「為什麼想讀」「一句話說明」「推薦給」</p>
+<x-import component-from-global-scope="SHUSHU.Button" variant="ghost" size="sm">補上筆記</x-import>
+</div>
+</article>
+</sc-for>
+<p class="t-data" style="margin: auto 0 0; color: var(--ink-subtle); text-align: {{page.align}}">{{page.num}}</p>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: var(--space-4)">
+<x-import component-from-global-scope="SHUSHU.Button" variant="ghost" size="sm" disabled="{{yes}}">上一頁</x-import>
+<span class="t-data" style="color: var(--ink-muted)">1 / 3</span>
+<x-import component-from-global-scope="SHUSHU.Button" size="sm">下一頁</x-import>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1480}}'>
+var NR_RATING = {
+  love: { label: '超級喜歡', tone: 'brand' },
+  like: { label: '喜歡', tone: 'navy' },
+  neutral: { label: '沒想法', tone: 'neutral' },
+  dislike: { label: '不喜歡', tone: 'danger' }
+};
+function nrEntry(e) {
+  var r = NR_RATING[e.rating];
+  return Object.assign({}, e, { tone: r.tone, ratingLabel: r.label, dot: true, hasQuote: !!e.quote, noQuote: !e.quote });
+}
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themeClass: this.props.dark ? 'nr-dark' : '',
+      yes: true,
+      viewTabs: [{ id: 'journal', label: '手帳' }, { id: 'list', label: '清單' }],
+      pages: [
+        { num: '1', align: 'left', rule: 'var(--border-subtle)', entries: [
+          nrEntry({ title: '竹林姊妹', author: '芭芭拉・德米克（Barbara Demick）', date: '2026-07-10', rating: 'love', m: 'oat', note: '寫得非常完整的紀實文學。對其中人物發生的事件以及情感波動描述都很深刻且完整。' }),
+          nrEntry({ title: '博士熱愛的算式', author: '小川洋子', date: '2026-10-20', rating: 'like', m: 'khaki', note: '溫馨動人的劇情故事，用數學當作主題十分有趣。' })
+        ] },
+        { num: '2', align: 'right', rule: 'transparent', entries: [
+          nrEntry({ title: '伊凡・伊里奇之死', author: '列夫・托爾斯泰', date: '2026-10-24', rating: 'love', m: 'wood', quote: '會不會我這輩子、我有意識以來的生活，事實上都「不對勁」', note: '雖然是短文，但是劇情堆疊完整，寓意極深。' }),
+          nrEntry({ title: '夏日悄悄話', author: '克萊爾・吉根（Claire Keegan）', date: '2026-11-22', rating: 'neutral', m: 'dusty-blue', note: '情緒感覺因為篇幅關係無法深刻描繪，到結局時反而有種突然結束的感覺。' })
+        ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

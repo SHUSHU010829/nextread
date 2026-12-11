@@ -8,7 +8,7 @@ const svg = (size: number, children: React.ReactNode) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.7"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden
@@ -53,42 +53,19 @@ export const IconSend = ({ size = 18 }: P) =>
 
 export const IconArrow = ({ size = 16 }: P) => svg(size, <path d="M7 17L17 7M8 7h9v9" />);
 
-export const IconSun = ({ size = 18 }: P) =>
-  svg(size, (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-    </>
-  ));
-
-export const IconMoon = ({ size = 18 }: P) =>
-  svg(size, <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />);
-
-export const IconSystem = ({ size = 18 }: P) =>
-  svg(size, (
-    <>
-      <rect x="2.5" y="4" width="19" height="13" rx="2" />
-      <path d="M8.5 21h7M12 17v4" />
-    </>
-  ));
-
-/** 收起／展開側欄。 */
-export const IconChevronLeft = ({ size = 18 }: P) => svg(size, <path d="M14.5 6l-6 6 6 6" />);
-
 /**
  * 站台 logo（打開的書）。跟 app/icon.svg 是同一張圖的兩份複本，
  * 改這裡時請一起改 app/icon.svg（favicon／PWA 圖示用的那份）。
- * 配色跟著 Relianz：底 城信藍 #005FA2、書頁白、書頁線 友善棕 #BE9F86。
  */
 export const IconLogo = ({ size = 38 }: P) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden focusable="false">
-    <rect width="64" height="64" rx="14" fill="#005FA2" />
+    <rect width="64" height="64" rx="14" fill="var(--brand)" />
     <g transform="translate(32 32.6) scale(1.2) translate(-32 -32.6)">
-      <path d="M32 21c-4.5-3.2-10.5-4.2-17-3.2v26.4c6.5-1 12.5 0 17 3.2 4.5-3.2 10.5-4.2 17-3.2V17.8c-6.5-1-12.5 0-17 3.2z" fill="#fff" />
-      <path d="M32 21v26.4" stroke="#005FA2" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M32 21c-4.5-3.2-10.5-4.2-17-3.2v26.4c6.5-1 12.5 0 17 3.2 4.5-3.2 10.5-4.2 17-3.2V17.8c-6.5-1-12.5 0-17 3.2z" fill="var(--on-brand)" />
+      <path d="M32 21v26.4" stroke="var(--brand)" strokeWidth="2.4" strokeLinecap="round" />
       <path
         d="M19.5 24.5c3.4-.3 6.6.3 9 1.6M19.5 30c3.4-.3 6.6.3 9 1.6M44.5 24.5c-3.4-.3-6.6.3-9 1.6M44.5 30c-3.4-.3-6.6.3-9 1.6"
-        stroke="#BE9F86"
+        stroke="var(--material-wood)"
         strokeWidth="1.8"
         strokeLinecap="round"
         fill="none"

@@ -10,5 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 設計系統
 
-`DESIGN.md` 是本專案 UI 的唯一依據。寫任何畫面、元件、樣式前先讀它。
+本專案 UI 的唯一依據有兩份，寫任何畫面、元件、樣式前都先讀：
+
+- `DESIGN.md` — 設計語彙與規則（顏色、字級、間距、元件原則、禁止事項）。
+- `design/HANDOFF.md` — 實作規格（token 對照表、版面骨架、各頁結構、建置順序）。
+  `design/shushu/bundle.css` 是元件樣式的原始定義，`design/*.dc.html` 是四張設計稿。
+
 需要新的顏色、字級或間距時，先改 `DESIGN.md` 與 `app/tokens.css`，再改元件——不要在元件裡寫死值。

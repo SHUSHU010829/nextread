@@ -5,7 +5,7 @@
  * light 或 dark，所以 CSS 只要處理兩種狀態（見 app/tokens.css）。
  */
 
-export const THEME_KEY = "nextread-theme";
+export const THEME_KEY = "theme";
 
 export const THEMES = ["light", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];
