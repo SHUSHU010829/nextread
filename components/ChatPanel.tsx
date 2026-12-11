@@ -34,7 +34,8 @@ function SuggestionCard({ item }: { item: Suggestion }) {
   const owned = books ? findOwned(books, item.title) : undefined;
   return (
     <div className="sugg">
-      <Cover src={item.book?.cover_url} title={item.title} size="md" />
+      {/* 已經在書櫃裡的話用那本書的 id，材質色才會跟書櫃一致 */}
+      <Cover src={item.book?.cover_url} title={item.title} id={owned?.id} size="md" />
       <div className="sugg-main">
         <div className="sugg-head">
           <div>
@@ -119,7 +120,7 @@ export default function ChatPanel() {
         {messages.length === 0 && (
           <div className="starters">
             {STARTERS.map((s) => (
-              <button key={s} className="chip action" onClick={() => send(s)}>
+              <button key={s} className="starter" onClick={() => send(s)}>
                 {s}
               </button>
             ))}

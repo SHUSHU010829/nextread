@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
+import { Caveat, IBM_Plex_Mono, Iansui, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
 import AppProvider from "@/components/AppProvider";
 import ThemeProvider from "@/components/ThemeProvider";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -9,6 +9,9 @@ import "./globals.css";
 const serif = Noto_Serif_TC({ weight: "600", subsets: ["latin"], variable: "--font-noto-serif", display: "swap" });
 const sans = Noto_Sans_TC({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-noto-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-plex-mono", display: "swap" });
+// 手寫體，只有閱讀手帳用得到（見 app/tokens.css 的 --font-hand）
+const caveat = Caveat({ weight: ["500", "600", "700"], subsets: ["latin"], variable: "--font-caveat", display: "swap" });
+const iansui = Iansui({ weight: "400", subsets: ["latin"], variable: "--font-iansui", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="zh-Hant-TW"
       data-theme="light"
-      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      className={`${serif.variable} ${sans.variable} ${mono.variable} ${caveat.variable} ${iansui.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -29,7 +29,7 @@ export default function Bookshelf({ books, onOpen }: { books: Book[]; onOpen: (b
             {shelf.map((b) => (
               <button key={b.id} className="shelf-book" onClick={() => onOpen(b)}>
                 <span className="shelf-cover">
-                  <Cover src={b.cover_url} title={b.title} size="lg" />
+                  <Cover src={b.cover_url} title={b.title} id={b.id} size="lg" />
                 </span>
                 <span className="shelf-info">
                   <span className="t">{b.title}</span>

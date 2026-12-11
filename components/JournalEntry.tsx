@@ -25,7 +25,7 @@ export default function JournalEntry({ book, onOpen }: { book: Book; onOpen: (b:
     <div className="j-entry">
       <div className="j-head">
         <span className="j-cover">
-          <Cover src={book.cover_url} title={book.title} size="md" />
+          <Cover src={book.cover_url} title={book.title} id={book.id} size="md" />
         </span>
         <div className="j-title">
           {/* 點書名就打開編輯；日期直接寫在書名旁邊 */}

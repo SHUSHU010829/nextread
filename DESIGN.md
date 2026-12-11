@@ -65,12 +65,44 @@ CSS 變數名 = token 名（`var(--bg-surface)`）。**元件裡不准寫死 hex
 | `material-brick` | `#b5684e` | `#a8624b` | 紅磚（點綴，**不是錯誤色**） |
 | `material-dusty-blue` | `#9aa9b6` | `#5f6e7c` | 莫蘭迪霧藍 |
 | `material-dusty-rose` | `#c9aaa2` | `#866c66` | 莫蘭迪乾燥玫瑰 |
+| `cover-spine` | `rgba(43,42,38,.08)` | `rgba(237,232,222,.08)` | 書封左側書背條，壓在材質色上的一層薄影 |
 
-### 2.4 用色規則
+### 2.4 手帳材質（只給閱讀手帳）
+
+閱讀手帳刻意保留手繪感：紙張、螢光筆、手寫字。這幾個 token 只在 `.j-*` 裡用，其他畫面不准用。
+
+| Token | Light | Dark | 用途 |
+| --- | --- | --- | --- |
+| `paper` | `#fdfcf8` | `#262420` | 手帳紙張底色 |
+| `paper-line` | `rgba(140,130,110,.28)` | `rgba(220,205,175,.18)` | 紙上的點格 |
+| `marker` | `#f0dc92` | `#6a5a2a` | 螢光筆（畫線句） |
+| `marker-alt` | `#e8c3b8` | `#6b4a40` | 第二支螢光筆 |
+
+字體 `font-hand`（Caveat + 芫荽 Iansui）同樣只給手帳。
+
+**紙的素材圖。** 手帳紙面不是純色，是素材圖鋪出來的（`public/textures/`，512×512 無縫接圖）。
+
+| Token | Light | Dark | 用途 |
+| --- | --- | --- | --- |
+| `paper-texture` | `url("/textures/paper.webp")` | `url("/textures/paper-dark.webp")` | 紙的素材圖 |
+| `paper-texture-size` | `256px` | 同左 | 一塊材質鋪多大 |
+| `paper-texture-blend` | `multiply` | `screen` | 素材圖和 `paper` 怎麼混 |
+
+規則：
+
+- **素材圖只帶明暗，不帶顏色。** 一律存灰階，顏色由 `--paper` 透過 `background-blend-mode` 混出來。帶顏色的素材圖會把 `--paper` 染掉。
+- **淺色是亮紋 ×multiply，深色是暗紋 ＋screen。** 同一張紋路在深色底上用 multiply 會完全看不見（暗處沒對比），所以 `paper-dark.webp` 是把 `paper.webp` 明暗反過來、振幅壓到 0–18 的版本，用 screen 疊成「暗紙上的提亮」。深色不要改用 soft-light，那會把整頁洗成灰色。
+- **要能無縫接圖**（上下左右接得起來），因為它是 `repeat` 鋪滿整頁的。接不起來的圖會看到一條一條的接縫。
+- **明暗幅度壓在 10% 以內**（淺色這張是 231–255）。紙紋是手感不是花紋，壓過頭字就不好讀。
+- 換紙就覆蓋這兩個檔，元件和 token 都不用動；深色版可以從淺色版直接算出來。單檔控制在 ~30 KB 以內。
+
+### 2.5 用色規則
 
 - **比例**：底色與留白約 80%、文字 15%、`brand` / `navy` / 材質色合計 5%。
 - 材質色只用在插畫、封面、作品卡封面底、分類色、圖表序列。**不放小字**；只可放 24px 以上、`ink` 色的大標題。
 - 材質色一個畫面最多 2–3 種；`material-brick` 一個畫面最多一處。
+  - **例外：書封 fallback。**書格一次會出現十幾本書，每本用 id 雜湊挑一個材質色（六色，不含 brick），
+    所以一個畫面會同時出現六種。這是 `design/HANDOFF.md` §4「書封」指定的做法，設計稿 `Main.dc.html` 也是這樣。
 - `danger` 與 `brand` 明度接近 → **狀態一定搭配 icon 或文字**（「失敗」「已完成」），不能只靠紅綠。
 - 狀態提示框 = `*-subtle` 背景 + 對應色 icon 與標題 + `ink` 內文。**不用左側粗色條。**
 - 圖表序列順序：`brand` → `navy` → `material-khaki` → `material-dusty-rose` → `material-dusty-blue` → `material-concrete`。
@@ -296,6 +328,7 @@ Dialog、Toast、Dropdown menu、Avatar、Pagination、Tooltip、Logo、材質�
   --material-brick: #b5684e;
   --material-dusty-blue: #9aa9b6;
   --material-dusty-rose: #c9aaa2;
+  --cover-spine: rgba(43, 42, 38, 0.08);
   --shadow-sm: 0 1px 2px rgba(74, 62, 44, 0.06);
   --shadow-lg: 0 10px 30px rgba(74, 62, 44, 0.12);
 }
@@ -327,6 +360,7 @@ Dialog、Toast、Dropdown menu、Avatar、Pagination、Tooltip、Logo、材質�
   --material-brick: #a8624b;
   --material-dusty-blue: #5f6e7c;
   --material-dusty-rose: #866c66;
+  --cover-spine: rgba(237, 232, 222, 0.08);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

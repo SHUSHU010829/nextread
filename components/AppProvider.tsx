@@ -7,6 +7,7 @@ import BookDialog from "./BookDialog";
 import ImportDialog from "./ImportDialog";
 import Login from "./Login";
 import Nav from "./Nav";
+import RecommendDialog from "./RecommendDialog";
 
 interface AppState {
   books: Book[] | null;
@@ -16,6 +17,8 @@ interface AppState {
   upsert: (b: Book) => void;
   openEditor: (book: Book | null, preset?: Partial<BookInput>) => void;
   openImport: () => void;
+  /** 打開推薦視窗（導覽列的「推薦」按鈕用）。 */
+  openRecommend: () => void;
   logout: () => void;
 }
 
@@ -34,6 +37,7 @@ function Shell({ children, onLogout }: { children: React.ReactNode; onLogout: ()
   const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<Editing>(null);
   const [importing, setImporting] = useState(false);
+  const [recommending, setRecommending] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -62,6 +66,7 @@ function Shell({ children, onLogout }: { children: React.ReactNode; onLogout: ()
     upsert,
     openEditor: (book, preset) => setEditing({ book, preset }),
     openImport: () => setImporting(true),
+    openRecommend: () => setRecommending(true),
     logout: () => api.logout().finally(onLogout),
   };
 
@@ -87,6 +92,7 @@ function Shell({ children, onLogout }: { children: React.ReactNode; onLogout: ()
         />
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} onImported={reload} />}
+      {recommending && <RecommendDialog onClose={() => setRecommending(false)} />}
     </Ctx.Provider>
   );
 }

@@ -45,6 +45,18 @@
   --material-brick: #b5684e;
   --material-dusty-blue: #9aa9b6;
   --material-dusty-rose: #c9aaa2;
+  /* 書封左側書背條。handoff 寫 rgba(43,42,38,.08)，也就是 ink 的 8%。 */
+  --cover-spine: rgba(43, 42, 38, 0.08);
+  /* 閱讀手帳：手繪紙張的材質，只有手帳用得到（見 DESIGN.md §2.5） */
+  --paper: #fdfcf8;
+  --paper-line: rgba(140, 130, 110, 0.28);
+  /* 紙的素材圖：灰階、可無縫接圖，只帶明暗不帶顏色，顏色由 --paper 用混合模式決定。
+     換素材圖就覆蓋 public/textures/paper.webp，不用改元件。 */
+  --paper-texture: url("/textures/paper.webp");
+  --paper-texture-size: 256px;
+  --paper-texture-blend: multiply;
+  --marker: #f0dc92;
+  --marker-alt: #e8c3b8;
   --shadow-sm: 0 1px 2px rgba(74, 62, 44, 0.06);
   --shadow-lg: 0 10px 30px rgba(74, 62, 44, 0.12);
 }
@@ -77,6 +89,17 @@
   --material-brick: #a8624b;
   --material-dusty-blue: #5f6e7c;
   --material-dusty-rose: #866c66;
+  /* 深色材質色上壓暗影等於看不見，改成同樣輕的亮影 */
+  --cover-spine: rgba(237, 232, 222, 0.08);
+  /* 深色的手帳是「夜裡檯燈下的紙」，不是純黑紙 */
+  --paper: #262420;
+  --paper-line: rgba(220, 205, 175, 0.18);
+  /* 淺色的紙紋壓在深色底上會整張不見（multiply 在暗處幾乎沒對比），
+     深色改用「反過來的同一張紋路 + screen」：等於在暗紙上提亮，不會把整頁洗白 */
+  --paper-texture: url("/textures/paper-dark.webp");
+  --paper-texture-blend: screen;
+  --marker: #6a5a2a;
+  --marker-alt: #6b4a40;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
@@ -86,6 +109,9 @@
   --font-serif: var(--font-noto-serif), "Noto Serif TC", "Songti TC", Georgia, serif;
   --font-sans: var(--font-noto-sans), "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Noto Sans TC", ui-monospace, Menlo, monospace;
+  /* 手寫體，只給閱讀手帳用：拉丁字與數字用 Caveat，中文用芫荽 Iansui */
+  --font-hand: var(--font-caveat), "Caveat", var(--font-iansui), "Iansui", "LXGW WenKai TC", var(--font-serif), cursive;
+  --font-hand-cjk: var(--font-iansui), "Iansui", "LXGW WenKai TC", var(--font-serif), serif;
 
   /* 間距：4px 格線，只用這幾個值 */
   --space-1: 4px;
@@ -109,7 +135,7 @@
   --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   /* 版面 */
-  --nav-w: 232px;
+  --topbar-h: 64px;
   --content-max: 1080px;
 }
 
