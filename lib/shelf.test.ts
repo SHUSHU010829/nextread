@@ -77,13 +77,13 @@ test("wantList sorts by recommendation score", () => {
   assert.deepEqual(list.map((b) => b.title), ["W3", "W1", "W2"]);
 });
 
-test("journalList 只收讀完和棄讀的書，依日期新到舊", () => {
+test("journalList 只收讀完和棄讀的書，依日期由舊到新", () => {
   const list = journalList([
     ...books,
     book({ title: "E", status: "dropped", rating: -1, finished_at: "2026-04-01" }),
     book({ title: "F", status: "reading", started_at: "2026-06-01" }),
   ]);
-  assert.deepEqual(list.map((b) => b.title), ["B", "E", "A", "D"]);
+  assert.deepEqual(list.map((b) => b.title), ["A", "E", "B", "D"]);
 });
 
 test("applyLookup keeps existing values when result is empty", () => {

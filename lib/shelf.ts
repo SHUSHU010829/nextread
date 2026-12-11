@@ -75,12 +75,25 @@ export function wantList(books: Book[]): Book[] {
     .sort((a, b) => (b.rec_score ?? -1) - (a.rec_score ?? -1) || b.created_at.localeCompare(a.created_at));
 }
 
+/** 手帳的順序：像真的手帳一樣從最早讀的那本開始，沒有日期的放到最後面。 */
+function compareJournal(a: Book, b: Book): number {
+  if (a.finished_at && b.finished_at) {
+    const c = a.finished_at.localeCompare(b.finished_at);
+    if (c !== 0) return c;
+  } else if (a.finished_at) {
+    return -1;
+  } else if (b.finished_at) {
+    return 1;
+  }
+  return a.created_at.localeCompare(b.created_at);
+}
+
 /**
- * 手帳上的書：讀完的和棄讀的（也就是有閱讀紀錄可以寫的書），依日期新到舊。
- * 手帳不吃篩選條件，想篩選請切到清單。
+ * 手帳上的書：讀完的和棄讀的（也就是有閱讀紀錄可以寫的書），依日期由舊到新，
+ * 第一頁是最早讀完的那本，往後翻就是往現在走。手帳不吃篩選條件，想篩選請切到清單。
  */
 export function journalList(books: Book[]): Book[] {
-  return books.filter((b) => b.status === "read" || b.status === "dropped").sort(compareFinished);
+  return books.filter((b) => b.status === "read" || b.status === "dropped").sort(compareJournal);
 }
 
 /** 評價過的書，依完讀日期新到舊。 */

@@ -50,7 +50,7 @@ export default function ShelfPage() {
   const { books, loadError, reload, openEditor } = useApp();
   const [filter, setFilter] = useState<ShelfFilter>(DEFAULT_FILTER);
   const [view, setView] = useState<View>("journal");
-  // 清單吃篩選條件；手帳固定是所有讀完和棄讀的書，依日期排序
+  // 清單吃篩選條件；手帳固定是所有讀完和棄讀的書，從最早讀的排到最近
   const visible = useMemo(() => (books ? applyFilter(books, filter) : []), [books, filter]);
   const journal = useMemo(() => (books ? journalList(books) : []), [books]);
   const shown = view === "journal" ? journal : visible;
@@ -103,7 +103,7 @@ export default function ShelfPage() {
         <div className="section-head">
           <h2 className="marked">閱讀手帳</h2>
           <div className="section-head-right">
-            {view === "journal" && <span className="muted">讀完和棄讀的書，依日期排序</span>}
+            {view === "journal" && <span className="muted">讀完和棄讀的書，從最早讀的開始往後翻</span>}
             <Seg label="檢視" options={VIEW_OPTS} value={view} onChange={pickView} />
           </div>
         </div>
