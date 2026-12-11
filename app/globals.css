@@ -27,7 +27,9 @@ a { color: inherit; }
 /* ---------- 共用版面（handoff §3） ---------- */
 /* 外層由上而下：topbar 一條，內容在下面。選項不多，不需要側欄。 */
 .app { display: flex; flex-direction: column; min-height: 100vh; }
-.main { flex: 1; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8); }
+/* 一定要寫成 main.main：只寫 .main 的話，書籍列裡的 <span class="main"> 也會吃到
+   這組 48/32 的內距，整列被撐到兩倍高。 */
+main.main { flex: 1; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8); }
 .page {
   max-width: var(--content-max); margin: 0 auto;
   display: flex; flex-direction: column; gap: var(--space-8);
@@ -605,7 +607,7 @@ textarea.short { min-height: 52px; }
   }
   .nav-menu .nav-item { height: 44px; }
   .nav-menu .nav-cta { height: 44px; justify-content: center; margin-top: var(--space-1); }
-  .main { padding: var(--space-6) var(--space-4) var(--space-12); }
+  main.main { padding: var(--space-6) var(--space-4) var(--space-12); }
   .page { gap: var(--space-6); }
   h1 { font-size: 26px; }
   .page-head { flex-direction: column; align-items: flex-start; }
