@@ -75,6 +75,14 @@ export function wantList(books: Book[]): Book[] {
     .sort((a, b) => (b.rec_score ?? -1) - (a.rec_score ?? -1) || b.created_at.localeCompare(a.created_at));
 }
 
+/**
+ * 手帳上的書：讀完的和棄讀的（也就是有閱讀紀錄可以寫的書），依日期新到舊。
+ * 手帳不吃篩選條件，想篩選請切到清單。
+ */
+export function journalList(books: Book[]): Book[] {
+  return books.filter((b) => b.status === "read" || b.status === "dropped").sort(compareFinished);
+}
+
 /** 評價過的書，依完讀日期新到舊。 */
 export function ratedList(books: Book[], rating: RatingFilter = "all"): Book[] {
   return applyFilter(

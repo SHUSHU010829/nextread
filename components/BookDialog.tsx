@@ -48,6 +48,10 @@ export default function BookDialog({
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // 已經有書籍資料的書，編輯時不用再查一次；只有新增、或舊書的資料還空著才顯示查詢
+  const hasBookData = !!book && !!(book.isbn || book.description || book.cover_url || book.author);
+  const showLookup = !hasBookData;
+
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<LookupResult[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -148,58 +152,69 @@ export default function BookDialog({
           </div>
         )}
 
-        <label htmlFor="lookup">從 ISBN 或書名帶入資料</label>
-        <div className="lookup">
-          <input
-            id="lookup"
-            type="text"
-            value={query}
-            placeholder={form.title || "ISBN 或書名"}
-            autoComplete="off"
-            autoFocus={!book}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                search();
-              }
-            }}
-          />
-          <button type="button" className="btn" onClick={search} disabled={searching}>
-            {searching ? "查詢中…" : "查詢"}
-          </button>
-        </div>
-        {lookupMsg && <div className="hint">{lookupMsg}</div>}
-        {results && results.length > 0 && (
-          <div className="results">
-            {results.map((r, i) => (
-              <button type="button" key={i} className="result" onClick={() => pick(r)}>
-                {r.cover_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="cover" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
-                ) : (
-                  <span className="cover ph">{r.title.slice(0, 1)}</span>
-                )}
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="t" style={{ display: "block" }}>
-                    {r.title}
-                    {r.subtitle ? `：${r.subtitle}` : ""}
-                  </span>
-                  <span className="a" style={{ display: "block" }}>
-                    {[r.authors.join("、"), r.published_date, r.source === "google" ? "Google Books" : "Open Library"]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                  {r.description && <span className="d">{r.description}</span>}
-                </span>
+        {showLookup && (
+          <>
+            <label htmlFor="lookup">從 ISBN 或書名帶入資料</label>
+            <div className="lookup">
+              <input
+                id="lookup"
+                type="text"
+                value={query}
+                placeholder={form.title || "ISBN 或書名"}
+                autoComplete="off"
+                autoFocus={!book}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    search();
+                  }
+                }}
+              />
+              <button type="button" className="btn" onClick={search} disabled={searching}>
+                {searching ? "查詢中…" : "查詢"}
               </button>
-            ))}
-          </div>
+            </div>
+            {lookupMsg && <div className="hint">{lookupMsg}</div>}
+            {results && results.length > 0 && (
+              <div className="results">
+                {results.map((r, i) => (
+                  <button type="button" key={i} className="result" onClick={() => pick(r)}>
+                    {r.cover_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="cover" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
+                    ) : (
+                      <span className="cover ph">{r.title.slice(0, 1)}</span>
+                    )}
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span className="t" style={{ display: "block" }}>
+                        {r.title}
+                        {r.subtitle ? `：${r.subtitle}` : ""}
+                      </span>
+                      <span className="a" style={{ display: "block" }}>
+                        {[r.authors.join("、"), r.published_date, r.source === "google" ? "Google Books" : "Open Library"]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                      {r.description && <span className="d">{r.description}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
-
         <label htmlFor="fTitle">書名</label>
-        <input id="fTitle" type="text" required autoComplete="off" value={form.title} onChange={(e) => set("title", e.target.value)} />
+        <input
+          id="fTitle"
+          type="text"
+          required
+          autoComplete="off"
+          autoFocus={!showLookup}
+          value={form.title}
+          onChange={(e) => set("title", e.target.value)}
+        />
         <label htmlFor="fAuthor">作者</label>
         <input id="fAuthor" type="text" autoComplete="off" value={form.author} onChange={(e) => set("author", e.target.value)} />
 

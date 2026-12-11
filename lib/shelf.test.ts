@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, parseCategories, readingDays, readingPeriod, shelfStats, wantList } from "./shelf.ts";
+import { applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, journalList, parseCategories, readingDays, readingPeriod, shelfStats, wantList } from "./shelf.ts";
 import type { Book } from "./types.ts";
 
 function book(p: Partial<Book>): Book {
@@ -75,6 +75,15 @@ test("wantList sorts by recommendation score", () => {
     book({ title: "R", status: "read" }),
   ]);
   assert.deepEqual(list.map((b) => b.title), ["W3", "W1", "W2"]);
+});
+
+test("journalList 只收讀完和棄讀的書，依日期新到舊", () => {
+  const list = journalList([
+    ...books,
+    book({ title: "E", status: "dropped", rating: -1, finished_at: "2026-04-01" }),
+    book({ title: "F", status: "reading", started_at: "2026-06-01" }),
+  ]);
+  assert.deepEqual(list.map((b) => b.title), ["B", "E", "A", "D"]);
 });
 
 test("applyLookup keeps existing values when result is empty", () => {
