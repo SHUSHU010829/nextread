@@ -102,7 +102,7 @@ export default function RecommendPage() {
           <div className="cover-grid">
             {list.map((b) => (
               <button key={b.id} className="cover-card" onClick={() => openEditor(b)}>
-                <Cover src={b.cover_url} title={b.title} size="lg" />
+                <Cover src={b.cover_url} title={b.title} id={b.id} size="lg" />
                 <span className="t">{b.title}</span>
                 <span className="meta">
                   <RatingPill rating={b.rating} />

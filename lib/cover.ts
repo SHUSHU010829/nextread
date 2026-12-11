@@ -25,3 +25,25 @@ export function hiResCover(url: string): string {
   }
   return url;
 }
+
+/**
+ * 沒有封面圖時，書封底色從這六個材質色裡挑一個（design/HANDOFF.md §4 書封）。
+ * 刻意不含 brick：DESIGN.md 規定紅磚一個畫面最多一處，不適合拿來隨機分配。
+ */
+export const COVER_MATERIALS = ["oat", "khaki", "wood", "concrete", "dusty-blue", "dusty-rose"] as const;
+
+export type CoverMaterial = (typeof COVER_MATERIALS)[number];
+
+/**
+ * 用書的 id（沒有 id 就用書名）雜湊出固定的材質色，
+ * 同一本書在列表、手帳、書櫃裡都會是同一個顏色，重新整理也不會變。
+ * FNV-1a：短字串夠分散，而且在各平台上結果一致。
+ */
+export function coverMaterial(key: string): CoverMaterial {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return COVER_MATERIALS[h % COVER_MATERIALS.length];
+}

@@ -65,12 +65,15 @@ CSS 變數名 = token 名（`var(--bg-surface)`）。**元件裡不准寫死 hex
 | `material-brick` | `#b5684e` | `#a8624b` | 紅磚（點綴，**不是錯誤色**） |
 | `material-dusty-blue` | `#9aa9b6` | `#5f6e7c` | 莫蘭迪霧藍 |
 | `material-dusty-rose` | `#c9aaa2` | `#866c66` | 莫蘭迪乾燥玫瑰 |
+| `cover-spine` | `rgba(43,42,38,.08)` | `rgba(237,232,222,.08)` | 書封左側書背條，壓在材質色上的一層薄影 |
 
 ### 2.4 用色規則
 
 - **比例**：底色與留白約 80%、文字 15%、`brand` / `navy` / 材質色合計 5%。
 - 材質色只用在插畫、封面、作品卡封面底、分類色、圖表序列。**不放小字**；只可放 24px 以上、`ink` 色的大標題。
 - 材質色一個畫面最多 2–3 種；`material-brick` 一個畫面最多一處。
+  - **例外：書封 fallback。**書格一次會出現十幾本書，每本用 id 雜湊挑一個材質色（六色，不含 brick），
+    所以一個畫面會同時出現六種。這是 `design/HANDOFF.md` §4「書封」指定的做法，設計稿 `Main.dc.html` 也是這樣。
 - `danger` 與 `brand` 明度接近 → **狀態一定搭配 icon 或文字**（「失敗」「已完成」），不能只靠紅綠。
 - 狀態提示框 = `*-subtle` 背景 + 對應色 icon 與標題 + `ink` 內文。**不用左側粗色條。**
 - 圖表序列順序：`brand` → `navy` → `material-khaki` → `material-dusty-rose` → `material-dusty-blue` → `material-concrete`。
@@ -296,6 +299,7 @@ Dialog、Toast、Dropdown menu、Avatar、Pagination、Tooltip、Logo、材質�
   --material-brick: #b5684e;
   --material-dusty-blue: #9aa9b6;
   --material-dusty-rose: #c9aaa2;
+  --cover-spine: rgba(43, 42, 38, 0.08);
   --shadow-sm: 0 1px 2px rgba(74, 62, 44, 0.06);
   --shadow-lg: 0 10px 30px rgba(74, 62, 44, 0.12);
 }
@@ -327,6 +331,7 @@ Dialog、Toast、Dropdown menu、Avatar、Pagination、Tooltip、Logo、材質�
   --material-brick: #a8624b;
   --material-dusty-blue: #5f6e7c;
   --material-dusty-rose: #866c66;
+  --cover-spine: rgba(237, 232, 222, 0.08);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

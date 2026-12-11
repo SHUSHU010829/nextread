@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/lib/api";
 import { normalizeISBN } from "@/lib/server/books";
 import { applyLookup, bookToInput, emptyInput, parseCategories, today } from "@/lib/shelf";
 import { canRate, type Book, type BookInput, type LookupResult, type Rating, type Status } from "@/lib/types";
+import { CoverFallback } from "./BookBits";
 import Seg from "./Seg";
 
 const STATUS_OPTS: { value: Status; label: string }[] = [
@@ -182,9 +183,9 @@ export default function BookDialog({
                   <button type="button" key={i} className="result" onClick={() => pick(r)}>
                     {r.cover_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img className="cover" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
+                      <img className="cover cover-sm" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
                     ) : (
-                      <span className="cover ph">{r.title.slice(0, 1)}</span>
+                      <CoverFallback title={r.title} />
                     )}
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span className="t" style={{ display: "block" }}>

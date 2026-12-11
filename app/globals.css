@@ -162,16 +162,40 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 }
 .search::placeholder, .ask input::placeholder, .chat-input input::placeholder { color: var(--ink-subtle); }
 
-/* ---------- 封面 ---------- */
-/* 書封。完整的材質色 fallback（直排書名、書背條）排在 handoff §4 第 4 步。 */
+/* ---------- 封面（design/HANDOFF.md §4 書封） ---------- */
 .cover {
   display: block; object-fit: cover; background: var(--material-oat);
   border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); flex-shrink: 0;
 }
-.cover.ph { display: grid; place-items: center; color: var(--ink); font-family: var(--font-serif); font-weight: 600; }
-.cover-sm { width: 38px; height: 56px; font-size: 15px; }
-.cover-md { width: 64px; height: 94px; font-size: 22px; }
-.cover-lg { width: 100%; aspect-ratio: 2 / 3; height: auto; font-size: 30px; }
+.cover-sm { width: 38px; height: 56px; }
+.cover-md { width: 64px; height: 94px; }
+.cover-lg { width: 100%; aspect-ratio: 2 / 3; height: auto; }
+
+/* 沒有封面圖時的材質色書封：材質底 + 左側書背條，大尺寸再加直排書名。 */
+.cover.ph {
+  position: relative; overflow: hidden; box-sizing: border-box;
+  display: flex; justify-content: flex-end; padding: var(--space-4);
+}
+/* 書背條：壓在材質色上的一層暗影，深色主題改用亮影才看得見 */
+.cover.ph::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 8px; background: var(--cover-spine);
+}
+.cover-sm.ph { padding: var(--space-2); }
+/* 38px 寬放 8px 書背條會太粗，照手帳 56×84 的比例縮成 5px */
+.cover-sm.ph::before { width: 5px; }
+.cover-md.ph { padding: var(--space-3); }
+/* 書名只放在 lg：材質色上不放小字，只放 24px 以上的 ink 字（DESIGN.md §2.3） */
+.cover-title {
+  writing-mode: vertical-rl; max-height: 100%; overflow: hidden;
+  font: 600 24px/32px var(--font-serif); letter-spacing: .08em; color: var(--ink);
+}
+.cover.ph[data-material="oat"] { background: var(--material-oat); }
+.cover.ph[data-material="khaki"] { background: var(--material-khaki); }
+.cover.ph[data-material="wood"] { background: var(--material-wood); }
+.cover.ph[data-material="concrete"] { background: var(--material-concrete); }
+.cover.ph[data-material="dusty-blue"] { background: var(--material-dusty-blue); }
+.cover.ph[data-material="dusty-rose"] { background: var(--material-dusty-rose); }
 
 /* ---------- 推薦主區塊 ---------- */
 .hero {
@@ -339,7 +363,7 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-head { display: flex; gap: 1em; align-items: flex-start; }
 .j-cover { position: relative; display: block; flex-shrink: 0; }
 /* 貼上去的封面也跟著 --fit 縮，整頁才像一起寫小了 */
-.j-cover .cover-md { width: 4.27em; height: 6.27em; font-size: 1.47em; }
+.j-cover .cover-md { width: 4.27em; height: 6.27em; }
 .j-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 /* 可以點的只有這一行：書名加日期 */
 .j-open {
