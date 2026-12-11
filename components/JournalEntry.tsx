@@ -1,9 +1,10 @@
 "use client";
 
 // 手帳上的一本書：封面、閱讀期間、螢光筆重點句、三個引導問題與心得。
+// 只有書名（含日期那一行）可以點，點了就打開編輯；頁面其他地方留給翻頁。
 import { formatDay, readingDays, readingPeriod } from "@/lib/shelf";
 import { STATUS_LABEL, type Book } from "@/lib/types";
-import { Cover, RatingPill } from "./BookBits";
+import { Cover, RatingLogos } from "./BookBits";
 
 const ASKS = [
   { key: "why_read", label: "為什麼想讀" },
@@ -21,49 +22,52 @@ export default function JournalEntry({ book, onOpen }: { book: Book; onOpen: (b:
   const highlight = book.highlight.trim();
 
   return (
-    <button className="j-entry" onClick={() => onOpen(book)} aria-label={`編輯《${book.title}》的手帳`}>
-      <span className="j-head">
+    <div className="j-entry">
+      <div className="j-head">
         <span className="j-cover">
           <Cover src={book.cover_url} title={book.title} size="md" />
         </span>
-        <span className="j-title">
-          <span className="t">{book.title}</span>
+        <div className="j-title">
+          {/* 點書名就打開編輯；日期直接寫在書名旁邊 */}
+          <button className="j-open" onClick={() => onOpen(book)} aria-label={`編輯《${book.title}》的手帳`}>
+            <span className="t">{book.title}</span>
+            {period ? <span className="j-date">{period}</span> : <span className="j-date ghost">還沒記日期</span>}
+          </button>
           {book.author && <span className="a">{book.author}</span>}
           <span className="j-meta">
-            {period ? <span className="j-date">{period}</span> : <span className="j-date ghost">還沒記日期</span>}
             {days !== null && <span className="j-days">共 {days} 天</span>}
             {book.status !== "read" && <span className="chip">{STATUS_LABEL[book.status]}</span>}
-            <RatingPill rating={book.rating} />
+            <RatingLogos rating={book.rating} />
           </span>
-        </span>
-      </span>
+        </div>
+      </div>
 
       {highlight ? (
-        <span className={"j-highlight" + (book.status === "dropped" ? " alt" : "")}>
+        <p className={"j-highlight" + (book.status === "dropped" ? " alt" : "")}>
           <mark>{highlight}</mark>
-        </span>
+        </p>
       ) : (
-        <span className="j-highlight ghost">還沒畫下代表這本書的句子</span>
+        <p className="j-highlight ghost">還沒畫下代表這本書的句子</p>
       )}
 
       {filled.length > 0 && (
-        <span className="j-asks">
+        <div className="j-asks">
           {filled.map((a) => (
             <span key={a.key} className="j-ask">
               <span className="q">{a.label}</span>
               <span className="ans">{a.text}</span>
             </span>
           ))}
-        </span>
+        </div>
       )}
 
-      {note && <span className="j-note">{note}</span>}
+      {note && <p className="j-note">{note}</p>}
 
       {missing.length > 0 && (
-        <span className="j-todo">還沒寫下「{missing.map((m) => m.label).join("」「")}」 · 點一下補上</span>
+        <p className="j-todo">還沒寫下「{missing.map((m) => m.label).join("」「")}」 · 點書名補上</p>
       )}
 
-      {book.status === "want" && book.rec_at && <span className="j-todo">推薦於 {formatDay(book.rec_at)}</span>}
-    </button>
+      {book.status === "want" && book.rec_at && <p className="j-todo">推薦於 {formatDay(book.rec_at)}</p>}
+    </div>
   );
 }

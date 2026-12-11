@@ -3,7 +3,8 @@
 // 共用的小元件：封面、評價標籤、書籍列。
 import { useState } from "react";
 import { hiResCover } from "@/lib/cover";
-import { RATING_LABEL, STATUS_LABEL, type Book, type Rating, type RatingKey } from "@/lib/types";
+import { RATING_LABEL, type Book, type Rating, type RatingKey } from "@/lib/types";
+import { IconLogo } from "./icons";
 
 export function Cover({ src, title, size = "sm" }: { src?: string; title: string; size?: "sm" | "md" | "lg" }) {
   // 先用高解析度版本，載入失敗時退回原本的網址，再失敗就顯示書名首字
@@ -34,6 +35,26 @@ export function RatingPill({ rating }: { rating: Rating }) {
   return <span className={`pill r${key}`}>{rating === 2 ? "★ " : ""}{RATING_LABEL[key]}</span>;
 }
 
+/** 每個評價對應幾個亮起來的 logo（共三個）：超級喜歡三個、喜歡兩個、沒想法一個、不喜歡零個。 */
+const RATING_MARKS: Record<RatingKey, number> = { "2": 3, "1": 2, "0": 1, "-1": 0 };
+const MARK_SLOTS = [0, 1, 2];
+
+/** 用站台 logo 當評價標記，一格一格對應喜歡的程度。 */
+export function RatingLogos({ rating, size = 15 }: { rating: Rating; size?: number }) {
+  if (rating === null) return null;
+  const key = String(rating) as RatingKey;
+  const on = RATING_MARKS[key];
+  return (
+    <span className="rating-logos" data-rating={key} role="img" aria-label={`評價：${RATING_LABEL[key]}`} title={RATING_LABEL[key]}>
+      {MARK_SLOTS.map((i) => (
+        <span key={i} className={"mark" + (i < on ? "" : " off")}>
+          <IconLogo size={size} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function ScoreBadge({ score }: { score: number }) {
   const tone = score >= 75 ? "hi" : score >= 50 ? "mid" : "lo";
   return (
@@ -54,21 +75,6 @@ export function WantRow({ book, onClick }: { book: Book; onClick: () => void }) 
       </span>
       {book.rec_score !== null && <span className="tag score">推薦 {book.rec_score}</span>}
       <span className="tag date">{book.created_at.slice(0, 10)} 加入</span>
-    </button>
-  );
-}
-
-export function BookRow({ book, onClick }: { book: Book; onClick: () => void }) {
-  return (
-    <button className="row" onClick={onClick}>
-      <Cover src={book.cover_url} title={book.title} />
-      <span className="main">
-        <span className="t">{book.title}</span>
-        {book.author && <span className="a">{book.author}</span>}
-      </span>
-      {book.finished_at && <span className="tag date">{book.finished_at}</span>}
-      <span className={"tag" + (book.status === "dropped" ? " dropped" : "")}>{STATUS_LABEL[book.status]}</span>
-      <RatingPill rating={book.rating} />
     </button>
   );
 }

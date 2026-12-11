@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { BookRow, WantRow } from "@/components/BookBits";
+import { WantRow } from "@/components/BookBits";
+import Bookshelf from "@/components/Bookshelf";
 import { IconPlus } from "@/components/icons";
 import Journal from "@/components/Journal";
 import Seg from "@/components/Seg";
@@ -150,11 +151,7 @@ export default function ShelfPage() {
         ) : view === "journal" ? (
           <Journal books={journal} onOpen={(b) => openEditor(b)} />
         ) : (
-          <div className="list">
-            {visible.map((b) => (
-              <BookRow key={b.id} book={b} onClick={() => openEditor(b)} />
-            ))}
-          </div>
+          <Bookshelf books={visible} onOpen={(b) => openEditor(b)} />
         )}
       </section>
     </div>

@@ -25,6 +25,9 @@
   --marker-alt: #f8b4a4;
   --paper: #fdfcf8;
   --paper-line: rgba(140, 130, 110, .28);
+  --wood: #c49a6c;
+  --wood-dark: #a2764a;
+  --wood-back: #f6f1e7;
   --shadow: 0 1px 2px rgba(40, 30, 20, 0.05), 0 8px 24px rgba(40, 30, 20, 0.06);
   --cover-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 10px 22px rgba(0, 0, 0, 0.16);
   --serif: "Noto Serif TC", serif;
@@ -62,6 +65,9 @@
     --marker-alt: #6d3a2f;
     --paper: #1e1c19;
     --paper-line: rgba(220, 210, 190, .16);
+    --wood: #6d4c33;
+    --wood-dark: #4a3122;
+    --wood-back: #221f1b;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
     --cover-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 10px 22px rgba(0, 0, 0, 0.45);
   }
@@ -145,6 +151,12 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 .r0 { color: var(--meh); background: var(--meh-bg); }
 .r-1 { color: var(--dis); background: var(--dis-bg); }
 @media (prefers-color-scheme: dark) { .r2 { color: #10261d; } }
+
+/* 評價：用 logo 當標記，亮起來的數量對應喜歡的程度 */
+.rating-logos { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
+.rating-logos svg { display: block; border-radius: 4px; }
+.rating-logos .mark { display: inline-flex; transition: opacity .15s; }
+.rating-logos .mark.off { opacity: .22; filter: grayscale(1); }
 
 .score-badge {
   display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 999px;
@@ -251,6 +263,41 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 .row .t { font: 500 16px/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .a { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ---------- 書架（清單檢視） ---------- */
+/* 一排 --per 本（桌機 5 本），每排下面一塊木板，書就立在板子上 */
+.library {
+  --per: 5; --shelf-h: 178px;
+  margin-top: 8px; padding: 10px 14px 4px; border-radius: 14px;
+  background: var(--wood-back); border: 1px solid var(--line);
+  border-left: 10px solid var(--wood-dark); border-right: 10px solid var(--wood-dark);
+  box-shadow: var(--shadow);
+}
+.shelf + .shelf { margin-top: 6px; }
+.shelf-books {
+  position: relative; display: grid; grid-template-columns: repeat(var(--per), 1fr); gap: 0 10px;
+  padding-bottom: 14px;
+}
+/* 木板：畫在固定高度的書位下緣，所以整排對得齊 */
+.shelf-books::after {
+  content: ""; position: absolute; left: -14px; right: -14px; top: var(--shelf-h); height: 11px;
+  background: linear-gradient(var(--wood), var(--wood-dark));
+  border-radius: 2px; box-shadow: 0 3px 8px rgba(40, 30, 20, .22);
+}
+.shelf-book { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+/* 書立在板子上：高度固定，所以封面都踩在同一條線上 */
+.shelf-cover { display: flex; align-items: flex-end; justify-content: center; height: var(--shelf-h); padding-bottom: 2px; }
+.shelf-cover .cover-lg { width: auto; height: 160px; max-width: 100%; aspect-ratio: 2 / 3; }
+.shelf-book:hover .shelf-cover .cover { transform: translateY(-6px) rotate(-1.2deg); }
+.shelf-cover .cover { transition: transform .18s ease; }
+.shelf-info { display: flex; flex-direction: column; gap: 3px; padding: 20px 4px 10px; min-width: 0; }
+.shelf-info .t {
+  font: 500 14px/1.4 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.shelf-book:hover .shelf-info .t { color: var(--accent); }
+.shelf-info .a { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelf-info .m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.shelf-info .rating-logos { margin-top: 2px; }
+
 /* ---------- 閱讀手帳 ---------- */
 /* 手繪感：歪一點的框線、紙膠帶、手寫字與螢光筆 */
 /* 頁面高度固定，寫不完就把字縮小（見 Journal.tsx 的 useFitText） */
@@ -307,7 +354,8 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 }
 .j-entry:nth-child(even) { border-radius: 58px 22px 62px 24px / 20px 60px 26px 56px; transform: rotate(.35deg); }
 .j-entry:nth-child(odd) { transform: rotate(-.3deg); }
-.j-entry:hover { border-color: var(--accent); transform: rotate(0) translateY(-2px); }
+.j-entry:focus-within { border-color: var(--accent); }
+.j-entry p { margin: 0; }
 .j-head { display: flex; gap: 1em; align-items: flex-start; }
 /* 封面：貼上去的照片，上面壓一截紙膠帶 */
 .j-cover { position: relative; display: block; transform: rotate(-1.8deg); flex-shrink: 0; padding: 4px 4px 10px; background: var(--card); box-shadow: 0 2px 6px rgba(40, 30, 20, .18); }
@@ -318,17 +366,23 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 .j-cover .cover { box-shadow: none; border-radius: 2px; }
 /* 貼上去的封面也跟著 --fit 縮，整頁才像一起寫小了 */
 .j-cover .cover-md { width: 4.27em; height: 6.27em; font-size: 1.47em; }
-.j-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.j-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+/* 可以點的只有這一行：書名加日期 */
+.j-open {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .6em; width: 100%; text-align: left;
+  border-radius: 8px; transition: color .15s;
+}
+.j-open:hover .t, .j-open:focus-visible .t { color: var(--accent); text-decoration: underline; text-decoration-style: wavy; text-underline-offset: .22em; }
+.j-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .j-title .t { font: 400 1.4em/1.4 var(--hand-cjk); letter-spacing: .01em; }
 .j-title .a { font: 400 .87em/1.4 var(--hand); color: var(--muted); }
 .j-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .47em; margin-top: .4em; }
 .j-meta .pill, .j-meta .chip { font-family: var(--hand-cjk); font-size: .87em; }
-.j-date {
-  font: 600 1.07em/1 var(--hand); letter-spacing: .02em; padding: .33em .67em .27em; color: var(--accent);
-  border: 1.4px solid var(--accent); border-radius: 120px 10px 110px 12px / 12px 110px 10px 120px;
-  transform: rotate(-.6deg);
-}
-.j-date.ghost { color: var(--muted); border-color: var(--line); font-weight: 500; }
+/* 評價的 logo 跟著整頁的字一起縮 */
+.j-meta .rating-logos svg { width: 1.07em; height: 1.07em; }
+/* 日期就寫在書名旁邊，不加框 */
+.j-date { font: 600 1.07em/1.4 var(--hand); letter-spacing: .02em; color: var(--accent); white-space: nowrap; }
+.j-date.ghost { color: var(--muted); font-weight: 500; }
 .j-days { font: 600 1em/1 var(--hand); color: var(--muted); }
 .j-highlight { font: 400 1.13em/2 var(--hand-cjk); margin-top: 2px; transform: rotate(-.35deg); transform-origin: left center; }
 .j-highlight mark {
@@ -367,9 +421,23 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
   .j-entry, .j-cover, .j-date { transform: none; }
 }
 
-.j-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
-.j-controls .btn { font-family: var(--hand); font-size: 17px; font-weight: 600; padding: 5px 18px 3px; border-radius: 16px 32px 14px 34px / 32px 14px 36px 12px; }
-.j-controls .muted { font: 600 16px/1 var(--hand); }
+/* 翻頁的點擊區：左頁左半邊回上一頁、右頁右半邊翻下一頁（單頁模式各佔一半） */
+.j-turn {
+  position: absolute; top: 0; bottom: 0; width: 25%; z-index: 3;
+  display: flex; align-items: center; padding: 0 10px; border-radius: 16px;
+  font: 600 22px/1 var(--hand); color: var(--muted); opacity: 0; transition: opacity .18s;
+}
+.j-turn.prev { left: 0; justify-content: flex-start; cursor: w-resize; }
+.j-turn.next { right: 0; justify-content: flex-end; cursor: e-resize; }
+.j-book.single .j-turn { width: 50%; }
+.j-turn:hover, .j-turn:focus-visible { opacity: 1; }
+.j-turn.prev:hover { background: linear-gradient(to right, rgba(40, 30, 20, .07), transparent); }
+.j-turn.next:hover { background: linear-gradient(to left, rgba(40, 30, 20, .07), transparent); }
+.j-turn:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+/* 紙上的字不吃點擊，點在書名以外的地方就是翻頁；只有書名那顆按鈕收點擊 */
+.j-entries { position: relative; z-index: 4; pointer-events: none; }
+.j-open { pointer-events: auto; }
+.j-leaf { z-index: 5; }
 
 /* ---------- 我的 ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -461,6 +529,12 @@ textarea.short { min-height: 52px; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
   .cover-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 18px 12px; }
+  .library { --shelf-h: 132px; padding: 8px 8px 2px; border-left-width: 7px; border-right-width: 7px; }
+  .shelf-books { gap: 0 6px; }
+  .shelf-books::after { left: -8px; right: -8px; }
+  .shelf-cover .cover-lg { height: 118px; }
+  .shelf-info { padding: 18px 2px 8px; }
+  .shelf-info .t { font-size: 13px; }
   .journal { --j-page-h: 540px; }
   .j-page { padding: 18px 14px 30px; }
   .j-page.j-l .j-folio { left: 16px; }
