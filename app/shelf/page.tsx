@@ -97,7 +97,7 @@ export default function ShelfPage() {
 
       <section className="section">
         <div className="section-head">
-          <h2>閱讀手帳</h2>
+          <h2 className="marked">閱讀手帳</h2>
           <Seg label="檢視" options={VIEW_OPTS} value={view} onChange={pickView} />
         </div>
         <div className="toolbar">
