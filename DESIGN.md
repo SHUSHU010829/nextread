@@ -74,7 +74,6 @@ CSS 變數名 = token 名（`var(--bg-surface)`）。**元件裡不准寫死 hex
 | Token | Light | Dark | 用途 |
 | --- | --- | --- | --- |
 | `paper` | `#fdfcf8` | `#262420` | 手帳紙張底色 |
-| `paper-line` | `rgba(140,130,110,.28)` | `rgba(220,205,175,.18)` | 紙上的點格 |
 | `marker` | `#f0dc92` | `#6a5a2a` | 螢光筆（畫線句） |
 | `marker-alt` | `#e8c3b8` | `#6b4a40` | 第二支螢光筆 |
 

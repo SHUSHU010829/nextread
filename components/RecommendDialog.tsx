@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MIN_RATED, ratedCount } from "@/lib/server/recommend";
 import { useApp } from "./AppProvider";
 import ChatPanel from "./ChatPanel";
+import { IconClose } from "./icons";
 import PredictCard from "./PredictCard";
 
 type Tab = "chat" | "predict";
@@ -28,7 +29,12 @@ export default function RecommendDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog className="dlg-recommend" ref={ref} onClose={onClose} onCancel={onClose} aria-label="推薦">
       <div className="body">
-        <h3>今天想讀什麼？</h3>
+        <div className="dlg-top">
+          <h3>今天想讀什麼？</h3>
+          <button type="button" className="dlg-x" onClick={() => ref.current?.close()} aria-label="關閉">
+            <IconClose />
+          </button>
+        </div>
         {!books ? (
           <p className="hint">{loadError || "載入中…"}</p>
         ) : !enabled ? (
@@ -65,14 +71,6 @@ export default function RecommendDialog({ onClose }: { onClose: () => void }) {
             </div>
           </>
         )}
-      </div>
-      <div className="foot">
-        <span />
-        <div className="right">
-          <button type="button" className="btn" onClick={() => ref.current?.close()}>
-            關閉
-          </button>
-        </div>
       </div>
     </dialog>
   );

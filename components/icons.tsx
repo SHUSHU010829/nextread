@@ -53,6 +53,8 @@ export const IconSend = ({ size = 18 }: P) =>
 
 export const IconArrow = ({ size = 16 }: P) => svg(size, <path d="M7 17L17 7M8 7h9v9" />);
 
+export const IconClose = ({ size = 20 }: P) => svg(size, <path d="M18 6 6 18M6 6l12 12" />);
+
 /**
  * 站台 logo（打開的書）。跟 app/icon.svg 是同一張圖的兩份複本，
  * 改這裡時請一起改 app/icon.svg（favicon／PWA 圖示用的那份）。
