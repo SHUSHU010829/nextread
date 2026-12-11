@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeISBN, parseImport, planImport, toRow, ValidationError } from "./books.ts";
+import { importItemToRow, normalizeISBN, parseImport, planImport, toRow, ValidationError } from "./books.ts";
 
 test("normalizeISBN", () => {
   const cases: Record<string, string> = {
@@ -91,4 +91,23 @@ test("rating rules by status", () => {
   assert.equal(r.rec_score, 78);
   assert.equal(r.rec_reason, "理由");
   assert.equal(r.rec_at, "2026-11-24T10:00:00.000Z");
+});
+
+test("手帳欄位：日期驗證與長度上限", () => {
+  const r = toRow({
+    title: "x", status: "read", started_at: " 2026-08-20 ", highlight: " 一句話 ",
+    why_read: "a".repeat(1200), one_line: "b", recommend_to: "c",
+  });
+  assert.equal(r.started_at, "2026-08-20");
+  assert.equal(r.highlight, "一句話");
+  assert.equal(r.why_read.length, 1000);
+  assert.equal(toRow({ title: "x" }).started_at, null);
+  assert.throws(() => toRow({ title: "x", started_at: "2026-13-40" }), /起讀日期/);
+});
+
+test("匯入接受 camelCase 的手帳欄位", () => {
+  const r = importItemToRow({ title: "x", startedAt: "2026-08-20T00:00:00Z", oneLine: "一句話", recommendTo: "朋友" });
+  assert.equal(r.started_at, "2026-08-20");
+  assert.equal(r.one_line, "一句話");
+  assert.equal(r.recommend_to, "朋友");
 });

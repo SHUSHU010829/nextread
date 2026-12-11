@@ -83,6 +83,31 @@ export function ratedList(books: Book[], rating: RatingFilter = "all"): Book[] {
   );
 }
 
+/** 2026-09-01 → 2026.09.01。 */
+export function formatDay(d: string): string {
+  return d.slice(0, 10).replace(/-/g, ".");
+}
+
+/** 手帳上的閱讀期間標記，例如「2026.08.20 → 2026.09.01」。沒有任何日期時回傳空字串。 */
+export function readingPeriod(b: Book): string {
+  const start = b.started_at ? formatDay(b.started_at) : "";
+  const end = b.finished_at ? formatDay(b.finished_at) : "";
+  if (b.status === "reading") return start ? `${start} → 閱讀中` : "閱讀中";
+  if (b.status === "want") return "";
+  if (start && end) return `${start} → ${end}`;
+  if (end) return end;
+  if (start) return `${start} →`;
+  return "";
+}
+
+/** 讀了幾天（含頭尾）；缺日期或日期顛倒時回傳 null。 */
+export function readingDays(b: Book): number | null {
+  if (!b.started_at || !b.finished_at) return null;
+  const ms = Date.parse(b.finished_at + "T00:00:00Z") - Date.parse(b.started_at + "T00:00:00Z");
+  if (!Number.isFinite(ms) || ms < 0) return null;
+  return Math.round(ms / 86400000) + 1;
+}
+
 export function emptyInput(preset: Partial<BookInput> = {}): BookInput {
   return {
     title: "",
@@ -93,8 +118,13 @@ export function emptyInput(preset: Partial<BookInput> = {}): BookInput {
     categories: [],
     status: "read",
     rating: null,
+    started_at: "",
     finished_at: "",
     note: "",
+    highlight: "",
+    why_read: "",
+    one_line: "",
+    recommend_to: "",
     rec_score: null,
     rec_reason: "",
     rec_at: "",
@@ -112,8 +142,13 @@ export function bookToInput(b: Book): BookInput {
     categories: b.categories ?? [],
     status: b.status,
     rating: b.rating,
+    started_at: b.started_at ?? "",
     finished_at: b.finished_at ?? "",
     note: b.note,
+    highlight: b.highlight,
+    why_read: b.why_read,
+    one_line: b.one_line,
+    recommend_to: b.recommend_to,
     rec_score: b.rec_score,
     rec_reason: b.rec_reason,
     rec_at: b.rec_at ?? "",

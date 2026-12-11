@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, parseCategories, shelfStats, wantList } from "./shelf.ts";
+import { applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, parseCategories, readingDays, readingPeriod, shelfStats, wantList } from "./shelf.ts";
 import type { Book } from "./types.ts";
 
 function book(p: Partial<Book>): Book {
@@ -15,8 +15,13 @@ function book(p: Partial<Book>): Book {
     categories: [],
     status: "read",
     rating: null,
+    started_at: null,
     finished_at: null,
     note: "",
+    highlight: "",
+    why_read: "",
+    one_line: "",
+    recommend_to: "",
     rec_score: null,
     rec_reason: "",
     rec_at: null,
@@ -90,4 +95,16 @@ test("applyLookup keeps existing values when result is empty", () => {
 
 test("parseCategories", () => {
   assert.deepEqual(parseCategories("小說, 科幻，日本、 "), ["小說", "科幻", "日本"]);
+});
+
+test("readingPeriod 與 readingDays", () => {
+  assert.equal(readingPeriod(book({ started_at: "2026-08-20", finished_at: "2026-09-01" })), "2026.08.20 → 2026.09.01");
+  assert.equal(readingPeriod(book({ finished_at: "2026-09-01" })), "2026.09.01");
+  assert.equal(readingPeriod(book({ started_at: "2026-08-20" })), "2026.08.20 →");
+  assert.equal(readingPeriod(book({ status: "reading", started_at: "2026-08-20" })), "2026.08.20 → 閱讀中");
+  assert.equal(readingPeriod(book({ status: "want" })), "");
+  assert.equal(readingPeriod(book({})), "");
+  assert.equal(readingDays(book({ started_at: "2026-08-20", finished_at: "2026-09-01" })), 13);
+  assert.equal(readingDays(book({ finished_at: "2026-09-01" })), null);
+  assert.equal(readingDays(book({ started_at: "2026-09-02", finished_at: "2026-09-01" })), null); // 日期顛倒
 });

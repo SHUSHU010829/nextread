@@ -27,17 +27,28 @@ test("PgRepo against real Postgres", async () => {
 
     const a = await repo.create(toRow({
       title: "挪威的森林", author: "村上春樹", isbn: "978-957-13-3082-5", status: "read", rating: 1,
-      finished_at: "2026-09-01", categories: ["小說", "日本"], note: "很喜歡",
+      started_at: "2026-08-20", finished_at: "2026-09-01", categories: ["小說", "日本"], note: "很喜歡",
+      highlight: "死不是生的對立面", why_read: "朋友推薦", one_line: "關於失去的故事", recommend_to: "想安靜一下的人",
     }));
     assert.match(a.id, /^[0-9a-f-]{36}$/);
     assert.equal(a.finished_at, "2026-09-01"); // 日期不受時區影響
+    assert.equal(a.started_at, "2026-08-20");
+    assert.equal(a.highlight, "死不是生的對立面");
+    assert.equal(a.why_read, "朋友推薦");
+    assert.equal(a.one_line, "關於失去的故事");
+    assert.equal(a.recommend_to, "想安靜一下的人");
     assert.deepEqual(a.categories, ["小說", "日本"]);
     assert.equal(a.rating, 1);
     assert.match(a.created_at, /^\d{4}-\d{2}-\d{2}T.*Z$/);
 
     await assert.rejects(repo.create(toRow({ title: "別本", isbn: "9789571330825" })), status(409));
 
-    const u = await repo.update(a.id, toRow({ title: "挪威的森林", status: "read", rating: null, note: "重讀" }));
+    const u = await repo.update(a.id, toRow({
+      title: "挪威的森林", status: "read", rating: null, note: "重讀", started_at: "2026-10-01", highlight: "新畫的句子",
+    }));
+    assert.equal(u.started_at, "2026-10-01");
+    assert.equal(u.highlight, "新畫的句子");
+    assert.equal(u.one_line, ""); // 整筆更新：沒送的手帳欄位會清空
     assert.equal(u.rating, null);
     assert.equal(u.isbn, null);
     assert.equal(u.note, "重讀");
@@ -118,7 +129,7 @@ test("migrates an existing v1 table without losing data", async () => {
     const again = new PgRepo(pgliteSql(db));
     assert.equal((await again.list()).length, 4);
     const versions = await db.query<{ version: number }>(`SELECT version FROM schema_version ORDER BY version`);
-    assert.deepEqual(versions.rows.map((r) => r.version), [1, 2]);
+    assert.deepEqual(versions.rows.map((r) => r.version), [1, 2, 3]);
   } finally {
     await db.close();
   }

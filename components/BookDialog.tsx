@@ -68,6 +68,7 @@ export default function BookDialog({
       rating: !canRate(s) ? null : s === "dropped" && f.rating === null ? -1 : f.rating,
       // 改成完讀、棄讀時自動填今天，改成想讀時清掉日期
       finished_at: canRate(s) ? f.finished_at || today() : s === "want" ? "" : f.finished_at,
+      started_at: s === "want" ? "" : f.started_at,
     }));
   }
 
@@ -212,15 +213,38 @@ export default function BookDialog({
         )}
 
         {form.status !== "want" && (
-          <>
-            <label htmlFor="fDate">{form.status === "dropped" ? "棄讀日期" : form.status === "reading" ? "完讀日期（讀完再填）" : "完讀日期"}</label>
-            <input id="fDate" type="date" value={form.finished_at} onChange={(e) => set("finished_at", e.target.value)} />
-          </>
+          <div className="grid2">
+            <div>
+              <label htmlFor="fStart">起讀日期</label>
+              <input id="fStart" type="date" value={form.started_at} onChange={(e) => set("started_at", e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="fDate">{form.status === "dropped" ? "棄讀日期" : form.status === "reading" ? "完讀日期（讀完再填）" : "完讀日期"}</label>
+              <input id="fDate" type="date" value={form.finished_at} onChange={(e) => set("finished_at", e.target.value)} />
+            </div>
+          </div>
         )}
+
+        <h4>手帳</h4>
+        <label htmlFor="fHighlight">代表這本書的一句話（重點句）</label>
+        <textarea
+          id="fHighlight"
+          className="short"
+          placeholder="書裡最想記住的那句話"
+          value={form.highlight}
+          onChange={(e) => set("highlight", e.target.value)}
+        />
+        <p className="hint">會在手帳上用螢光筆畫線呈現。</p>
+        <label htmlFor="fWhy">為什麼想讀這本書？</label>
+        <textarea id="fWhy" className="short" value={form.why_read} onChange={(e) => set("why_read", e.target.value)} />
+        <label htmlFor="fOne">用一句話說明這本書</label>
+        <textarea id="fOne" className="short" value={form.one_line} onChange={(e) => set("one_line", e.target.value)} />
+        <label htmlFor="fWho">我會推薦這本書給誰？</label>
+        <textarea id="fWho" className="short" value={form.recommend_to} onChange={(e) => set("recommend_to", e.target.value)} />
         <label htmlFor="fNote">心得</label>
         <textarea
           id="fNote"
-          placeholder="喜歡或不喜歡的原因，會讓推薦更準"
+          placeholder="補充其他感想，會讓推薦更準"
           value={form.note}
           onChange={(e) => set("note", e.target.value)}
         />
