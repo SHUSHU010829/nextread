@@ -1,0 +1,292 @@
+/* ============================================================
+   Relianz Design System — token layer
+   友信創新 × 友植會計師事務所 A.M. CPA & Associates
+
+   Two layers live in this file:
+
+   1. BRAND TOKENS (`--color-*`, `--font-*`, `--fs-*`, `--space-*`,
+      `--radius-*`, …) — copied from the design system's
+      `tokens/{colors,typography,spacing}.css`. Theme-independent.
+      Treat these as read-only: they are the handoff.
+
+   2. THEME ALIASES (`--bg`, `--surface`, `--card`, `--text`, `--muted`,
+      `--accent`, …) — the names nextread's components already use,
+      re-pointed at the brand tokens. Swapping these is what moves the
+      whole app onto the new design without touching every component.
+
+   Theme is driven by `data-theme` on <html>, which is always a concrete
+   `light` or `dark`. The stored preference may also be `system`; the
+   inline script in app/layout.tsx resolves it before first paint, so CSS
+   never has to handle a third state. See components/ThemeProvider.tsx.
+   ============================================================ */
+
+:root {
+  /* === PRIMARY — 友信創新 Relianz === */
+  --color-brand-blue: #005fa2; /* 城信藍 — primary brand, buttons, links */
+  --color-brand-blue-dark: #004a82; /* hover / pressed */
+  --color-brand-blue-light: #3380b8;
+  --color-brand-tan: #be9f86; /* 友善棕 — warm accent, used sparingly */
+  --color-brand-tan-dark: #a88b74;
+
+  /* === SEMANTIC — 友植會計師事務所 A.M. CPA fill-ins === */
+  --color-success: #377456; /* 裁切綠 */
+  --color-success-muted: #cad6bc; /* 清新綠 */
+  --color-info: #5ca8a3; /* 友善綠 — teal accent */
+  --color-info-muted: #7a7c81; /* 理性灰 */
+  --color-warm-dark: #84724d; /* 友善棕 (AM) */
+  --color-danger: #dd6b5f; /* 開創紅 — error/alert ONLY */
+
+  /* === NEUTRAL === */
+  --color-dark: #3a3830; /* 權威灰 — primary dark text */
+  --color-mid: #797c80; /* 專業灰 — secondary text */
+  --color-light-blue-gray: #9aa7b9; /* 親切藍 — tertiary text, borders */
+  --color-surface-warm: #f0ebe5; /* 溫暖米 — section backgrounds */
+  --color-surface-off-white: #f5f3f2; /* 清爽白 — card surfaces */
+  --color-surface-cream: #eae5e3; /* 溫和米 — lightest surface */
+  --color-white: #ffffff;
+
+  /* Intentional addition (not in the handoff): 專業灰 #797C80 lands at
+     4.21:1 on white, under WCAG AA 4.5:1 for the 13–14px secondary text
+     this app is full of. This is the same hue nudged darker to 4.98:1 and
+     is what `--muted` points at. The original token is untouched above. */
+  --color-mid-aa: #6e7175;
+
+  /* === TYPOGRAPHY ===
+     EN: Baskerville → Libre Baskerville webfont substitute (see handoff
+     CAVEATS). ZH: Noto Serif TC display, Noto Sans TC body. */
+  --font-display-en: "Libre Baskerville", "Baskerville", "Baskerville Old Face", "Big Caslon", Georgia, serif;
+  --font-body-en: "Libre Baskerville", "Baskerville", Georgia, serif;
+  --font-display-zh: "Noto Serif TC", "思源宋體", "Songti TC", serif;
+  --font-body-zh: "Noto Sans TC", "思源黑體", "PingFang TC", "Heiti TC", sans-serif;
+  --font-display: var(--font-display-en), "Noto Serif TC", serif;
+  --font-body: var(--font-body-en), "Noto Sans TC", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, "Noto Sans TC", monospace;
+
+  --fs-display: 72px;
+  --lh-display: 1.1;
+  --ls-display: -0.5px;
+  --fs-h1: 48px;
+  --lh-h1: 1.15;
+  --ls-h1: -0.3px;
+  --fs-h2: 32px;
+  --lh-h2: 1.2;
+  --ls-h2: -0.2px;
+  --fs-h3: 24px;
+  --lh-h3: 1.25;
+  --ls-h3: normal;
+  --fs-label: 18px;
+  --lh-label: 1.4;
+  --ls-label: 0.1px;
+  --fs-body-lg: 18px;
+  --lh-body-lg: 1.7;
+  --ls-body-lg: 0.05px;
+  --fs-body: 16px;
+  --lh-body: 1.75;
+  --ls-body: 0.05px;
+  --fs-caption: 14px;
+  --lh-caption: 1.6;
+  --ls-caption: 0.1px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* === SPACING (8px base) === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-30: 120px;
+
+  /* === RADIUS === */
+  --radius-sm: 4px; /* badges, tags, chips */
+  --radius-md: 6px; /* buttons, inputs, small cards */
+  --radius-lg: 10px; /* standard cards */
+  --radius-xl: 16px; /* feature / hero cards */
+  --radius-pill: 9999px; /* marketing CTAs only */
+
+  /* === LAYOUT === */
+  --container-max: 1200px;
+  --container-gutter: 24px;
+
+  /* === ELEVATION (flat-first) === */
+  --shadow-flat: none;
+  --shadow-subtle: 0 1px 4px rgba(58, 56, 48, 0.08); /* dropdowns/menus only */
+
+  /* === TRANSITIONS === */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 350ms ease;
+
+  /* === SIDEBAR === */
+  --nav-w: 232px;
+  --nav-w-collapsed: 76px;
+}
+
+/* ============================================================
+   THEME — light (the handoff's only specified mode)
+   ============================================================ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Design-system aliases */
+  --text-primary: var(--color-dark);
+  --text-secondary: var(--color-mid-aa);
+  --text-tertiary: var(--color-light-blue-gray);
+  --text-on-brand: var(--color-white);
+  --text-link: var(--color-brand-blue);
+  --surface-page: var(--color-white);
+  --surface-card: var(--color-white);
+  --surface-subtle: var(--color-surface-off-white);
+  --surface-warm: var(--color-surface-warm);
+  --surface-brand: var(--color-brand-blue);
+  --border-default: rgba(154, 167, 185, 0.3); /* 親切藍 @ 30% */
+  --border-strong: var(--color-light-blue-gray);
+  --border-input: var(--color-light-blue-gray);
+  --focus-ring: 0 0 0 3px rgba(0, 95, 162, 0.25);
+
+  /* Brand-blue intent, theme-aware: on light, hover goes DARKER
+     (handoff: "Hover = darker, not lighter"). */
+  --brand: var(--color-brand-blue);
+  --brand-hover: var(--color-brand-blue-dark);
+  --brand-wash: rgba(0, 95, 162, 0.06);
+  --brand-soft: rgba(0, 95, 162, 0.1);
+
+  /* ---- nextread app aliases ---- */
+  --bg: var(--color-surface-off-white); /* 清爽白 page field */
+  --surface: var(--color-surface-warm); /* 溫暖米 — recessed strips, hovers */
+  --card: var(--color-white);
+  --text: var(--color-dark);
+  --muted: var(--color-mid-aa);
+  --line: var(--border-default);
+  --soft: var(--color-surface-cream);
+  --accent: var(--color-brand-blue);
+  --accent-ink: var(--color-white);
+  --accent-soft: var(--brand-soft);
+  --ink: var(--color-dark);
+  --ink-text: var(--color-white);
+
+  /* Warm CTA (友善棕). White on #BE9F86 is only 2.47:1, so the ink is
+     權威灰 at 4.76:1 — deviation from the handoff's Button `warm`. */
+  --warm: var(--color-brand-tan);
+  --warm-hover: var(--color-brand-tan-dark);
+  --warm-ink: var(--color-dark);
+
+  /* Hero / feature surface — flat, no gradient (handoff: no gradients) */
+  --hero-a: var(--color-surface-warm);
+  --hero-b: var(--color-surface-warm);
+
+  /* Ratings — semantic palette only; never primary interactive */
+  --like: var(--color-success);
+  --like-bg: var(--color-success-muted);
+  --super: var(--color-success);
+  --meh: var(--color-mid-aa);
+  --meh-bg: var(--color-surface-cream);
+  --dis: #b4483c; /* 開創紅 darkened to 4.6:1 for text use */
+  --dis-bg: rgba(221, 107, 95, 0.14);
+  --dis-solid: var(--color-danger);
+  --warn: var(--color-warm-dark);
+
+  /* Journal paper + shelf. Kept as a deliberate product texture, re-tinted
+     onto 溫暖米 / 友善棕 instead of the old coral-warm palette. */
+  --marker: rgba(190, 159, 134, 0.55);
+  --marker-alt: rgba(92, 168, 163, 0.35);
+  --paper: var(--color-white);
+  --paper-line: rgba(154, 167, 185, 0.3);
+  --wood: var(--color-brand-tan);
+  --wood-dark: var(--color-warm-dark);
+  --wood-back: var(--color-surface-warm);
+
+  /* Flat-first: the app's `--shadow` is now a hairline border's job.
+     `--shadow-subtle` stays available for floating menus and dialogs. */
+  --shadow: none;
+  --cover-shadow: 0 1px 4px rgba(58, 56, 48, 0.18);
+
+  /* Legacy font aliases, re-pointed at the Relianz stacks */
+  --serif: var(--font-display);
+  --sans: var(--font-body-zh);
+  --radius: var(--radius-lg);
+}
+
+/* ============================================================
+   THEME — dark
+
+   Not specified in the handoff. Derived from its one dark rule —
+   "Dark variant = 城信藍 surface, white text" — so the dark theme is a
+   deep 城信藍-tinted neutral ramp rather than a neutral grey one, and
+   brand blue lifts to stay legible (white on #1E6FA8 = 5.40:1,
+   #6FB3E0 on the page = 7.66:1). Please review: this is an addition.
+   ============================================================ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --text-primary: #f0ede9;
+  --text-secondary: #a9b6c4;
+  --text-tertiary: #7e8c9c;
+  --text-on-brand: var(--color-white);
+  --text-link: #6fb3e0;
+  --surface-page: #0d1b26;
+  --surface-card: #16293a;
+  --surface-subtle: #122536;
+  --surface-warm: #1b2b36;
+  --surface-brand: #1e6fa8;
+  --border-default: rgba(154, 167, 185, 0.26);
+  --border-strong: #5a6a7a;
+  --border-input: #5a6a7a;
+  --focus-ring: 0 0 0 3px rgba(111, 179, 224, 0.35);
+
+  /* On dark, hover goes LIGHTER — the handoff's "darker" rule is about
+     the light theme; deepening against a dark field reads as disabled. */
+  --brand: #1e6fa8;
+  --brand-hover: #2b84c2;
+  --brand-wash: rgba(111, 179, 224, 0.1);
+  --brand-soft: rgba(111, 179, 224, 0.14);
+
+  --bg: #0d1b26;
+  --surface: #122536;
+  --card: #16293a;
+  --text: #f0ede9;
+  --muted: #a9b6c4;
+  --line: rgba(154, 167, 185, 0.26);
+  --soft: #1b3042;
+  --accent: #6fb3e0;
+  --accent-ink: #09151d;
+  --accent-soft: var(--brand-soft);
+  --ink: #6fb3e0;
+  --ink-text: #09151d;
+
+  --warm: var(--color-brand-tan);
+  --warm-hover: #cfb39c;
+  --warm-ink: #231d16;
+
+  --hero-a: #1b2b36;
+  --hero-b: #1b2b36;
+
+  --like: #7cc39c;
+  --like-bg: rgba(124, 195, 156, 0.16);
+  --super: #7cc39c;
+  --meh: #a9b6c4;
+  --meh-bg: rgba(154, 167, 185, 0.16);
+  --dis: #e8897c;
+  --dis-bg: rgba(232, 137, 124, 0.16);
+  --dis-solid: #e8897c;
+  --warn: #c9a96e;
+
+  --marker: rgba(190, 159, 134, 0.3);
+  --marker-alt: rgba(92, 168, 163, 0.28);
+  --paper: #152532;
+  --paper-line: rgba(190, 200, 212, 0.18);
+  --wood: #6b5a46;
+  --wood-dark: #4a3d2e;
+  --wood-back: #1b2b36;
+
+  --shadow: none;
+  --cover-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
