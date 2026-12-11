@@ -9,6 +9,7 @@ import Seg from "@/components/Seg";
 import {
   applyFilter,
   DEFAULT_FILTER,
+  journalList,
   shelfStats,
   wantList,
   type RatingFilter,
@@ -49,7 +50,10 @@ export default function ShelfPage() {
   const { books, loadError, reload, openEditor } = useApp();
   const [filter, setFilter] = useState<ShelfFilter>(DEFAULT_FILTER);
   const [view, setView] = useState<View>("journal");
+  // 清單吃篩選條件；手帳固定是所有讀完和棄讀的書，從最早讀的排到最近
   const visible = useMemo(() => (books ? applyFilter(books, filter) : []), [books, filter]);
+  const journal = useMemo(() => (books ? journalList(books) : []), [books]);
+  const shown = view === "journal" ? journal : visible;
   const wants = useMemo(() => (books ? wantList(books) : []), [books]);
   const stats = shelfStats(books ?? []);
   const set = <K extends keyof ShelfFilter>(k: K) => (v: ShelfFilter[K]) => setFilter((f) => ({ ...f, [k]: v }));
@@ -98,22 +102,29 @@ export default function ShelfPage() {
       <section className="section">
         <div className="section-head">
           <h2 className="marked">閱讀手帳</h2>
-          <Seg label="檢視" options={VIEW_OPTS} value={view} onChange={pickView} />
+          <div className="section-head-right">
+            {view === "journal" && <span className="muted">讀完和棄讀的書，從最早讀的開始往後翻</span>}
+            <Seg label="檢視" options={VIEW_OPTS} value={view} onChange={pickView} />
+          </div>
         </div>
-        <div className="toolbar">
-          <input
-            className="search"
-            placeholder="搜尋書名或作者"
-            value={filter.q}
-            onChange={(e) => set("q")(e.target.value)}
-            aria-label="搜尋書名或作者"
-          />
-          <Seg label="狀態" options={STATUS_OPTS} value={filter.status} onChange={set("status")} />
-        </div>
-        <div className="toolbar">
-          <Seg label="評價" options={RATING_OPTS} value={filter.rating} onChange={set("rating")} />
-          <Seg label="排序" options={SORT_OPTS} value={filter.sort} onChange={set("sort")} />
-        </div>
+        {view === "list" && (
+          <>
+            <div className="toolbar">
+              <input
+                className="search"
+                placeholder="搜尋書名或作者"
+                value={filter.q}
+                onChange={(e) => set("q")(e.target.value)}
+                aria-label="搜尋書名或作者"
+              />
+              <Seg label="狀態" options={STATUS_OPTS} value={filter.status} onChange={set("status")} />
+            </div>
+            <div className="toolbar">
+              <Seg label="評價" options={RATING_OPTS} value={filter.rating} onChange={set("rating")} />
+              <Seg label="排序" options={SORT_OPTS} value={filter.sort} onChange={set("sort")} />
+            </div>
+          </>
+        )}
 
         {loadError ? (
           <div className="list">
@@ -132,12 +143,12 @@ export default function ShelfPage() {
           <div className="list">
             <div className="empty">書櫃還是空的，按「新增書籍」開始記錄，或到「我的」匯入資料。</div>
           </div>
-        ) : !visible.length ? (
+        ) : !shown.length ? (
           <div className="list">
-            <div className="empty">沒有符合條件的書。</div>
+            <div className="empty">{view === "journal" ? "還沒有讀完或棄讀的書，手帳是空的。" : "沒有符合條件的書。"}</div>
           </div>
         ) : view === "journal" ? (
-          <Journal books={visible} onOpen={(b) => openEditor(b)} />
+          <Journal books={journal} onOpen={(b) => openEditor(b)} />
         ) : (
           <div className="list">
             {visible.map((b) => (

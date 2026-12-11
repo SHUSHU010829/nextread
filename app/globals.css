@@ -109,6 +109,7 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 
 .section { margin-top: 28px; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.section-head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 14px; }
 .card h2 { font-size: 17px; margin-bottom: 14px; }
 
@@ -252,7 +253,8 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 
 /* ---------- 閱讀手帳 ---------- */
 /* 手繪感：歪一點的框線、紙膠帶、手寫字與螢光筆 */
-.journal { margin-top: 6px; font-family: var(--hand-cjk); }
+/* 頁面高度固定，寫不完就把字縮小（見 Journal.tsx 的 useFitText） */
+.journal { margin-top: 6px; font-family: var(--hand-cjk); --j-page-h: 600px; }
 .j-book {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   perspective: 3200px; perspective-origin: center 55%; border-radius: 16px;
@@ -263,7 +265,8 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 }
 .j-book.single { grid-template-columns: 1fr; }
 .j-page {
-  position: relative; min-height: 420px; padding: 24px 26px 34px;
+  position: relative; height: var(--j-page-h); overflow: hidden;
+  display: flex; flex-direction: column; padding: 24px 26px 34px;
   background-color: var(--paper);
   background-image: radial-gradient(var(--paper-line) 1px, transparent 1px);
   background-size: 20px 20px; background-position: 10px 10px;
@@ -279,17 +282,25 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
   background-size: 6px 34px; opacity: .85;
 }
 .j-book.single .j-page::before { display: none; }
-.j-entries { display: flex; flex-direction: column; gap: 20px; }
-.j-blank { color: var(--muted); font-size: 14px; margin: 0; font-family: var(--hand); }
-.j-folio {
-  position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
-  font: 600 15px/1 var(--hand); color: var(--muted);
+/* 這一頁寫的字：--fit 由 JS 量出來，所有字級與間距都跟著它縮 */
+.j-entries {
+  flex: 1; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1.33em;
+  font-size: calc(15px * var(--fit, 1));
 }
+.j-entries > * { flex: 0 0 auto; }
+/* 縮到最小還是寫不完：頁尾淡出，點進去可以看全文 */
+.j-entries.clipped { mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+.j-blank { color: var(--muted); font-size: 0.93em; margin: 0; font-family: var(--hand); }
+/* 頁碼寫在外側下角：左頁靠左、右頁靠右 */
+.j-folio { position: absolute; bottom: 10px; font: 600 15px/1 var(--hand); color: var(--muted); }
+.j-page.j-l .j-folio { left: 26px; }
+.j-page.j-r .j-folio { right: 26px; }
 
 /* 一本書：像畫在紙上的方框 */
 .j-entry {
-  position: relative; display: flex; flex-direction: column; gap: 9px; width: 100%; text-align: left;
-  padding: 14px 15px 16px; border: 1.6px solid var(--line); background: transparent;
+  position: relative; display: flex; flex-direction: column; gap: 0.6em; width: 100%; text-align: left;
+  padding: 0.93em 1em 1.07em; border: 1.6px solid var(--line); background: transparent;
   /* 四個角半徑不一樣，看起來像手畫的框 */
   border-radius: 26px 56px 22px 60px / 58px 24px 62px 20px;
   transition: transform .18s ease, border-color .18s ease;
@@ -297,7 +308,7 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
 .j-entry:nth-child(even) { border-radius: 58px 22px 62px 24px / 20px 60px 26px 56px; transform: rotate(.35deg); }
 .j-entry:nth-child(odd) { transform: rotate(-.3deg); }
 .j-entry:hover { border-color: var(--accent); transform: rotate(0) translateY(-2px); }
-.j-head { display: flex; gap: 15px; align-items: flex-start; }
+.j-head { display: flex; gap: 1em; align-items: flex-start; }
 /* 封面：貼上去的照片，上面壓一截紙膠帶 */
 .j-cover { position: relative; display: block; transform: rotate(-1.8deg); flex-shrink: 0; padding: 4px 4px 10px; background: var(--card); box-shadow: 0 2px 6px rgba(40, 30, 20, .18); }
 .j-cover::after {
@@ -305,38 +316,40 @@ h2.marked { background: linear-gradient(transparent 62%, var(--marker) 62%, var(
   background: var(--marker); opacity: .5; border-radius: 1px;
 }
 .j-cover .cover { box-shadow: none; border-radius: 2px; }
+/* 貼上去的封面也跟著 --fit 縮，整頁才像一起寫小了 */
+.j-cover .cover-md { width: 4.27em; height: 6.27em; font-size: 1.47em; }
 .j-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.j-title .t { font: 400 21px/1.4 var(--hand-cjk); letter-spacing: .01em; }
-.j-title .a { font: 400 13px/1.4 var(--hand); color: var(--muted); }
-.j-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 6px; }
-.j-meta .pill, .j-meta .chip { font-family: var(--hand-cjk); font-size: 13px; }
+.j-title .t { font: 400 1.4em/1.4 var(--hand-cjk); letter-spacing: .01em; }
+.j-title .a { font: 400 .87em/1.4 var(--hand); color: var(--muted); }
+.j-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .47em; margin-top: .4em; }
+.j-meta .pill, .j-meta .chip { font-family: var(--hand-cjk); font-size: .87em; }
 .j-date {
-  font: 600 16px/1 var(--hand); letter-spacing: .02em; padding: 5px 10px 4px; color: var(--accent);
+  font: 600 1.07em/1 var(--hand); letter-spacing: .02em; padding: .33em .67em .27em; color: var(--accent);
   border: 1.4px solid var(--accent); border-radius: 120px 10px 110px 12px / 12px 110px 10px 120px;
   transform: rotate(-.6deg);
 }
 .j-date.ghost { color: var(--muted); border-color: var(--line); font-weight: 500; }
-.j-days { font: 600 15px/1 var(--hand); color: var(--muted); }
-.j-highlight { font: 400 17px/2 var(--hand-cjk); margin-top: 2px; transform: rotate(-.35deg); transform-origin: left center; }
+.j-days { font: 600 1em/1 var(--hand); color: var(--muted); }
+.j-highlight { font: 400 1.13em/2 var(--hand-cjk); margin-top: 2px; transform: rotate(-.35deg); transform-origin: left center; }
 .j-highlight mark {
   color: inherit; background: linear-gradient(transparent 52%, var(--marker) 52%, var(--marker) 96%, transparent 96%);
   padding: 0 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   display: inline; transform: rotate(-.3deg);
 }
 .j-highlight.alt mark { background: linear-gradient(transparent 52%, var(--marker-alt) 52%, var(--marker-alt) 96%, transparent 96%); }
-.j-highlight.ghost { font: 400 16px/1.7 var(--hand-cjk); color: var(--muted); border-bottom: 1.5px dashed var(--line); padding-bottom: 5px; }
-.j-asks { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
-.j-ask { display: flex; gap: 9px; font-size: 15px; line-height: 1.75; }
+.j-highlight.ghost { font: 400 1.07em/1.7 var(--hand-cjk); color: var(--muted); border-bottom: 1.5px dashed var(--line); padding-bottom: .33em; }
+.j-asks { display: flex; flex-direction: column; gap: .47em; margin-top: 2px; }
+.j-ask { display: flex; gap: .6em; font-size: 1em; line-height: 1.75; }
 .j-ask .q {
-  flex-shrink: 0; width: 82px; color: var(--muted); font-size: 13px; padding: 3px 6px 2px; text-align: center;
+  flex-shrink: 0; width: 6.3em; color: var(--muted); font-size: .87em; padding: .23em .46em .15em; text-align: center;
   border: 1.2px dashed var(--line); border-radius: 10px 22px 9px 24px / 22px 9px 25px 8px; align-self: flex-start;
 }
 .j-ask .ans { flex: 1; min-width: 0; }
 .j-note {
-  font-size: 15px; line-height: 1.85; white-space: pre-wrap; padding-top: 9px; border-top: 0;
+  font-size: 1em; line-height: 1.85; white-space: pre-wrap; padding-top: .6em; border-top: 0;
   background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px) top / 100% 1.4px no-repeat;
 }
-.j-todo { font: 400 15px/1.6 var(--hand); color: var(--muted); }
+.j-todo { font: 400 1em/1.6 var(--hand); color: var(--muted); }
 
 /* 翻頁 */
 .j-leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; z-index: 2; }
@@ -448,9 +461,11 @@ textarea.short { min-height: 52px; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
   .cover-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 18px 12px; }
-  .j-page { min-height: 360px; padding: 18px 14px 30px; }
-  .j-entries { gap: 16px; }
-  .j-entry { padding: 12px 10px 14px; }
+  .journal { --j-page-h: 540px; }
+  .j-page { padding: 18px 14px 30px; }
+  .j-page.j-l .j-folio { left: 16px; }
+  .j-entries { gap: 1.07em; }
+  .j-entry { padding: .8em .67em .93em; }
   .j-book { box-shadow: var(--shadow), 5px 6px 0 -2px var(--paper), 5px 6px 0 -1px var(--line); }
   .j-ask { flex-direction: column; gap: 2px; }
   .j-ask .q { width: auto; }
