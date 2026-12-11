@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Book } from "@/lib/types";
 import JournalEntry from "./JournalEntry";
+import { NARROW, useMedia } from "./useMedia";
 
 /** 一頁最多放幾本書。 */
 const PER_PAGE = 2;
@@ -91,19 +92,6 @@ function useFitText(list: Book[] | null) {
   return ref;
 }
 
-/** 監看 media query（SSR 時一律回傳 false，掛載後才更新）。 */
-function useMedia(query: string): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const sync = () => setOn(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, [query]);
-  return on;
-}
-
 function JournalPage({
   index,
   side,
@@ -133,7 +121,7 @@ function JournalPage({
 }
 
 export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: Book) => void }) {
-  const single = useMedia("(max-width: 760px)");
+  const single = useMedia(NARROW);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   // 固定住每頁的內容，翻頁重繪時才不會重新量一次字級
   const pages = useMemo(() => paginate(books), [books]);
@@ -219,18 +207,18 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
             <div className="j-face back">{page(leafBack, turning === "next" ? "l" : "r")}</div>
           </div>
         )}
-      </div>
 
-      <div className="j-controls">
-        <button className="btn small" onClick={() => go("prev")} disabled={sheet === 0 || !!turning}>
-          ← 上一頁
-        </button>
-        <span className="muted">
-          {single ? `第 ${sheet + 1} / ${sheets} 頁` : `第 ${sheet + 1} / ${sheets} 跨頁`} · 共 {books.length} 本
-        </span>
-        <button className="btn small" onClick={() => go("next")} disabled={sheet >= sheets - 1 || !!turning}>
-          下一頁 →
-        </button>
+        {/* 翻頁就點書：左頁的左半邊回上一頁，右頁的右半邊翻下一頁 */}
+        {!turning && sheet > 0 && (
+          <button className="j-turn prev" onClick={() => go("prev")} aria-label="上一頁" title="上一頁">
+            <span aria-hidden>←</span>
+          </button>
+        )}
+        {!turning && sheet < sheets - 1 && (
+          <button className="j-turn next" onClick={() => go("next")} aria-label="下一頁" title="下一頁">
+            <span aria-hidden>→</span>
+          </button>
+        )}
       </div>
     </div>
   );

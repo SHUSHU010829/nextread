@@ -249,7 +249,6 @@ export default function BookDialog({
           value={form.highlight}
           onChange={(e) => set("highlight", e.target.value)}
         />
-        <p className="hint">會在手帳上用螢光筆畫線呈現。</p>
         <label htmlFor="fWhy">為什麼想讀這本書？</label>
         <textarea id="fWhy" className="short" value={form.why_read} onChange={(e) => set("why_read", e.target.value)} />
         <label htmlFor="fOne">用一句話說明這本書</label>
