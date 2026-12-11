@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useApp } from "./AppProvider";
 
 /**
- * 側欄（design/HANDOFF.md §3）。
- * 寬螢幕時在左邊，窄螢幕時靠 flex-wrap 換到上方。
+ * 頂部導覽列。
+ * 選項還不多，所以寬螢幕就是一條 topbar（不是側欄）；窄螢幕收成漢堡選單。
+ * 「推薦」不是一個頁面，是右邊那顆特別的按鈕，點了直接跳出提問視窗。
  * 圖示是 Lucide 的 Sparkles／Library／User，stroke 1.5、20px。
  */
 
@@ -31,31 +34,97 @@ const User = () => (
   </svg>
 );
 
+const Menu = () => (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M4 6h16" />
+    <path d="M4 12h16" />
+    <path d="M4 18h16" />
+  </svg>
+);
+
+const Close = () => (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </svg>
+);
+
 const ITEMS = [
-  { href: "/", label: "推薦", Icon: Sparkles },
-  { href: "/shelf", label: "書櫃", Icon: Library },
+  { href: "/", label: "書櫃", Icon: Library },
   { href: "/me", label: "我的", Icon: User },
 ];
 
 export default function Nav() {
   const path = usePathname();
+  const { openRecommend } = useApp();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // 換頁就把選單收起來
+  useEffect(() => setOpen(false), [path]);
+
+  // 點外面或按 Esc 關掉選單
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const links = ITEMS.map(({ href, label, Icon }) => {
+    const active = href === "/" ? path === "/" : path.startsWith(href);
+    return (
+      <Link key={href} href={href} className="nav-item" aria-current={active ? "page" : undefined}>
+        <Icon />
+        {label}
+      </Link>
+    );
+  });
+
+  const recommendBtn = (
+    <button type="button" className="nav-cta" onClick={() => { setOpen(false); openRecommend(); }}>
+      <Sparkles />
+      推薦
+    </button>
+  );
+
   return (
-    <nav className="nav" aria-label="主要導覽">
+    <header className="nav" ref={menuRef}>
       <Link href="/" className="nav-brand">
         <span className="t-h2">NextRead</span>
         <span className="t-overline">Reading log</span>
       </Link>
-      <div className="nav-items">
-        {ITEMS.map(({ href, label, Icon }) => {
-          const active = href === "/" ? path === "/" : path.startsWith(href);
-          return (
-            <Link key={href} href={href} className="nav-item" aria-current={active ? "page" : undefined}>
-              <Icon />
-              {label}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+
+      {/* 寬螢幕：導覽直接攤在列上 */}
+      <nav className="nav-items" aria-label="主要導覽">
+        {links}
+        {recommendBtn}
+      </nav>
+
+      {/* 窄螢幕：漢堡 */}
+      <button
+        type="button"
+        className="nav-burger"
+        aria-label={open ? "關閉選單" : "開啟選單"}
+        aria-expanded={open}
+        aria-controls="nav-menu"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? <Close /> : <Menu />}
+      </button>
+      <nav id="nav-menu" className="nav-menu" aria-label="主要導覽" hidden={!open}>
+        {links}
+        {recommendBtn}
+      </nav>
+    </header>
   );
 }

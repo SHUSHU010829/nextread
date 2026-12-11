@@ -120,7 +120,7 @@ export default function ChatPanel() {
         {messages.length === 0 && (
           <div className="starters">
             {STARTERS.map((s) => (
-              <button key={s} className="chip action" onClick={() => send(s)}>
+              <button key={s} className="starter" onClick={() => send(s)}>
                 {s}
               </button>
             ))}
