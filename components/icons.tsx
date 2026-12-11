@@ -8,7 +8,7 @@ const svg = (size: number, children: React.ReactNode) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.7"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden
@@ -59,13 +59,13 @@ export const IconArrow = ({ size = 16 }: P) => svg(size, <path d="M7 17L17 7M8 7
  */
 export const IconLogo = ({ size = 38 }: P) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden focusable="false">
-    <rect width="64" height="64" rx="14" fill="#e0574b" />
+    <rect width="64" height="64" rx="14" fill="var(--brand)" />
     <g transform="translate(32 32.6) scale(1.2) translate(-32 -32.6)">
-      <path d="M32 21c-4.5-3.2-10.5-4.2-17-3.2v26.4c6.5-1 12.5 0 17 3.2 4.5-3.2 10.5-4.2 17-3.2V17.8c-6.5-1-12.5 0-17 3.2z" fill="#fff" />
-      <path d="M32 21v26.4" stroke="#e0574b" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M32 21c-4.5-3.2-10.5-4.2-17-3.2v26.4c6.5-1 12.5 0 17 3.2 4.5-3.2 10.5-4.2 17-3.2V17.8c-6.5-1-12.5 0-17 3.2z" fill="var(--on-brand)" />
+      <path d="M32 21v26.4" stroke="var(--brand)" strokeWidth="2.4" strokeLinecap="round" />
       <path
         d="M19.5 24.5c3.4-.3 6.6.3 9 1.6M19.5 30c3.4-.3 6.6.3 9 1.6M44.5 24.5c-3.4-.3-6.6.3-9 1.6M44.5 30c-3.4-.3-6.6.3-9 1.6"
-        stroke="#f3b3ab"
+        stroke="var(--material-wood)"
         strokeWidth="1.8"
         strokeLinecap="round"
         fill="none"

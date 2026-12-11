@@ -34,7 +34,7 @@ export default function RecommendPage() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">nextread</p>
+          <p className="eyebrow">Recommend</p>
           <h1>今天想讀什麼？</h1>
           <p className="sub">{books ? `已評價 ${rated} 本，推薦會跟著你的口味越來越準。` : " "}</p>
         </div>

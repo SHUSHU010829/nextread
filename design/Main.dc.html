@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>NextRead・推薦</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/shushu/components/bundle.css">
+<script src="ds/shushu/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#f5f1e8;--bg-surface:#fbf9f4;--bg-sunken:#ebe5d8;--border-subtle:#ddd5c5;--border-control:#8f877b;--ink:#2b2a26;--ink-muted:#5c5850;--ink-subtle:#6b665d;--brand:#4a6b4f;--brand-hover:#3c5841;--brand-subtle:#e1e9db;--on-brand:#fbf9f4;--focus-ring:#4a6b4f;--navy:#34465f;--navy-subtle:#e1e6ed;--danger:#a8352a;--danger-subtle:#f6e3dd;--warning:#85590f;--warning-subtle:#f3e8d2;--material-oat:#dccfb6;--material-khaki:#b5a684;--material-wood:#c7a47c;--material-concrete:#a9a59d;--material-brick:#b5684e;--material-dusty-blue:#9aa9b6;--material-dusty-rose:#c9aaa2;--shadow-sm:0 1px 2px rgba(74,62,44,.06);--shadow-lg:0 10px 30px rgba(74,62,44,.12);--font-serif:"Noto Serif TC","Songti TC",Georgia,serif;--font-sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;--font-mono:"IBM Plex Mono","Noto Sans TC",ui-monospace,Menlo,monospace;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--radius-sm:2px;--radius-md:4px;--radius-lg:6px;--radius-full:9999px}
+.nr-dark{--bg-canvas:#1b1a17;--bg-surface:#23221e;--bg-sunken:#151412;--border-subtle:#34322d;--border-control:#716b61;--ink:#ede8de;--ink-muted:#b5aea2;--ink-subtle:#958e82;--brand:#9cbf9a;--brand-hover:#b3d1b0;--brand-subtle:#273325;--on-brand:#16201a;--focus-ring:#9cbf9a;--navy:#a3b6d1;--navy-subtle:#1f2632;--danger:#e8907f;--danger-subtle:#33201b;--warning:#d9b064;--warning-subtle:#30271a;--material-oat:#4a4336;--material-khaki:#7d7259;--material-wood:#9a7b57;--material-concrete:#6e6b65;--material-brick:#a8624b;--material-dusty-blue:#5f6e7c;--material-dusty-rose:#866c66;--shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 10px 30px rgba(0,0,0,.5)}
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--brand-hover)}
+.t-display{margin:0;font:600 44px/56px var(--font-serif);letter-spacing:.02em}
+.t-h1{margin:0;font:600 30px/42px var(--font-serif);letter-spacing:.02em}
+.t-h2{margin:0;font:600 22px/32px var(--font-serif);letter-spacing:.02em}
+.t-h3{margin:0;font:500 17px/26px var(--font-sans)}
+.t-body{margin:0;font:400 15px/26px var(--font-sans);letter-spacing:.02em}
+.t-body-sm{margin:0;font:400 13px/21px var(--font-sans);letter-spacing:.02em}
+.t-label{margin:0;font:500 13px/20px var(--font-sans);letter-spacing:.02em}
+.t-data{font:500 14px/20px var(--font-mono);font-variant-numeric:tabular-nums}
+.t-overline{margin:0;font:500 11px/16px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+.nav-link{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--radius-md);color:var(--ink-muted);text-decoration:none;font:500 15px/24px var(--font-sans);letter-spacing:.02em;transition:background-color 150ms cubic-bezier(.25,.1,.25,1)}
+.nav-link:hover{background:var(--bg-surface);color:var(--ink)}
+.nav-link[aria-current="page"]{background:var(--brand-subtle);color:var(--brand)}
+.nav-link svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brand-link{color:var(--ink);text-decoration:none}
+.brand-link:hover{color:var(--ink)}
+</style>
+</helmet>
+<div class="nr-root {{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--bg-canvas); color: var(--ink); font-family: var(--font-sans)">
+<nav aria-label="主要導覽" style="flex: 1 1 232px; box-sizing: border-box; padding: var(--space-8) var(--space-3); background: var(--bg-sunken); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-6)">
+<a class="brand-link" href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 0 var(--space-3)">
+<span class="t-h2">NextRead</span>
+<span class="t-overline">READING LOG</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<a class="nav-link" href="Main.dc.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>推薦</a>
+<a class="nav-link" href="Shelf-Journal.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg>書櫃</a>
+<a class="nav-link" href="Me.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>我的</a>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8)">
+<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-8)">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4)">
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<p class="t-overline">RECOMMEND</p>
+<h1 class="t-display">今天想讀什麼？</h1>
+<p class="t-body" style="color: var(--ink-muted)">已評價 <span class="t-data">12</span> 本，推薦會跟著你的口味越來越準。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Button" icon="plus">新增書籍</x-import>
+</header>
+<x-import component-from-global-scope="SHUSHU.Card">
+<div style="display: flex; flex-direction: column; gap: var(--space-4)">
+<x-import component-from-global-scope="SHUSHU.Tabs" items="{{askTabs}}" value="{{ask}}" on-change="{{setAsk}}"></x-import>
+<sc-if value="{{isPick}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: var(--space-3)">
+<x-import component-from-global-scope="SHUSHU.TextField" label="想找什麼樣的書？" placeholder="例如：最近想看溫暖一點的小說" hint="我會依照你的評價和心得挑書，也可以直接說這次的心情或主題。" multiline="{{yes}}"></x-import>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2)">
+<span class="t-body-sm" style="color: var(--ink-subtle); margin-right: var(--space-1)">或從這裡開始</span>
+<sc-for list="{{suggestions}}" as="s" hint-placeholder-count="4">
+<x-import component-from-global-scope="SHUSHU.Button" size="sm">{{s.label}}</x-import>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end">
+<x-import component-from-global-scope="SHUSHU.Button" variant="primary">幫我挑書</x-import>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isGuess}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: var(--space-3)">
+<x-import component-from-global-scope="SHUSHU.TextField" label="書名" placeholder="輸入書名，可以加作者" hint="我會拿它跟你評價過的 12 本書比對，猜猜你會不會喜歡。"></x-import>
+<div style="display: flex; justify-content: flex-end">
+<x-import component-from-global-scope="SHUSHU.Button" variant="primary">推測喜歡程度</x-import>
+</div>
+</div>
+</sc-if>
+</div>
+</x-import>
+<section aria-labelledby="rated-title" style="display: flex; flex-direction: column; gap: var(--space-4)">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4)">
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<h2 id="rated-title" class="t-h2">評價過的書</h2>
+<p class="t-body-sm" style="color: var(--ink-muted)">推薦會參考這些評價和你寫下的心得。</p>
+</div>
+<x-import component-from-global-scope="SHUSHU.Tabs" items="{{filterTabs}}" value="{{filter}}" on-change="{{setFilter}}"></x-import>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: var(--space-4); row-gap: var(--space-6)">
+<sc-for list="{{books}}" as="book" hint-placeholder-count="12">
+<article style="display: flex; flex-direction: column; gap: var(--space-2); min-width: 0">
+<div style="position: relative; aspect-ratio: 2 / 3; box-sizing: border-box; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); background: var(--material-{{book.m}}); display: flex; justify-content: flex-end; overflow: hidden">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: rgba(43, 42, 38, 0.08)"></span>
+<span aria-hidden="true" style="writing-mode: vertical-rl; font: 600 24px/32px var(--font-serif); letter-spacing: 0.08em; color: var(--ink); max-height: 100%; overflow: hidden">{{book.title}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 style="margin: 0; font: 500 15px/24px var(--font-sans); letter-spacing: 0.02em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{book.title}}</h3>
+<p class="t-body-sm" style="color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{book.author}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+<x-import component-from-global-scope="SHUSHU.Tag" dot="{{book.dot}}" tone="{{book.tone}}">{{book.ratingLabel}}</x-import>
+<sc-if value="{{book.dropped}}" hint-placeholder-val="{{false}}">
+<x-import component-from-global-scope="SHUSHU.Tag" dot="{{book.dot}}" tone="warning">棄讀</x-import>
+</sc-if>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1360}}'>
+var NR_RATING = {
+  love: { label: '超級喜歡', tone: 'brand' },
+  like: { label: '喜歡', tone: 'navy' },
+  neutral: { label: '沒想法', tone: 'neutral' },
+  dislike: { label: '不喜歡', tone: 'danger' }
+};
+var NR_BOOKS = [
+  { title: '高薪賽道', author: '抹布（Moboo）', rating: 'like', m: 'oat' },
+  { title: '最高學習法', author: '樺澤紫苑', rating: 'like', m: 'dusty-blue' },
+  { title: '夠好的工作', author: 'Simone Stolzoff', rating: 'like', m: 'concrete' },
+  { title: '不務正業的博物館', author: '郭怡汝', rating: 'like', m: 'dusty-rose' },
+  { title: 'Rewire-神經可塑性', author: '妮可・維諾拉（Nicole Vignola）', rating: 'dislike', m: 'khaki', dropped: true },
+  { title: '你的人生，他們六個說了算！', author: 'David JP Phillips', rating: 'like', m: 'wood' },
+  { title: '我的人設是直女', author: '希澄', rating: 'like', m: 'dusty-rose' },
+  { title: '在這麼深沉的夜晚', author: '克萊爾・吉根（Claire Keegan）', rating: 'neutral', m: 'concrete' },
+  { title: '夏日悄悄話', author: '克萊爾・吉根（Claire Keegan）', rating: 'neutral', m: 'dusty-blue' },
+  { title: '伊凡・伊里奇之死', author: '列夫・托爾斯泰', rating: 'love', m: 'wood' },
+  { title: '博士熱愛的算式', author: '小川洋子', rating: 'like', m: 'khaki' },
+  { title: '竹林姊妹', author: '芭芭拉・德米克（Barbara Demick）', rating: 'love', m: 'oat' }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ask: 'pick', filter: 'all' };
+  }
+  renderVals() {
+    var self = this;
+    var filter = this.state.filter;
+    var count = function (r) { return NR_BOOKS.filter(function (b) { return b.rating === r; }).length; };
+    var books = NR_BOOKS.filter(function (b) { return filter === 'all' || b.rating === filter; }).map(function (b) {
+      var r = NR_RATING[b.rating];
+      return { title: b.title, author: b.author, m: b.m, tone: r.tone, ratingLabel: r.label, dropped: !!b.dropped, dot: true };
+    });
+    return {
+      themeClass: this.props.dark ? 'nr-dark' : '',
+      yes: true,
+      ask: this.state.ask,
+      isPick: this.state.ask === 'pick',
+      isGuess: this.state.ask === 'guess',
+      setAsk: function (v) { self.setState({ ask: v }); },
+      askTabs: [{ id: 'pick', label: '幫我挑書' }, { id: 'guess', label: '這本我會喜歡嗎？' }],
+      suggestions: [
+        { label: '推薦幾本我可能會喜歡的書' },
+        { label: '想看輕鬆一點的小說' },
+        { label: '跟我超級喜歡的書類似的' },
+        { label: '想學點實用的東西' }
+      ],
+      filter: filter,
+      setFilter: function (v) { self.setState({ filter: v }); },
+      filterTabs: [
+        { id: 'all', label: '全部 ' + NR_BOOKS.length },
+        { id: 'love', label: '超級喜歡 ' + count('love') },
+        { id: 'like', label: '喜歡 ' + count('like') },
+        { id: 'neutral', label: '沒想法 ' + count('neutral') },
+        { id: 'dislike', label: '不喜歡 ' + count('dislike') }
+      ],
+      books: books
+    };
+  }
+}
+</script>
+</body>
+</html>

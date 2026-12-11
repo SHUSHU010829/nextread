@@ -1,0 +1,130 @@
+/* ============================================================
+   SHUSHU design system — tokens
+   來源：design/HANDOFF.md §1、design/shushu/tokens.json
+
+   這個檔案有三層：
+
+   1. 主題 token（`--bg-*` `--ink*` `--brand*` `--material-*` `--shadow-*`）
+      ——light / dark 各一份，原樣抄自 handoff，不要改值。
+   2. 不隨主題變的 token（字體、間距、圓角、動態）。
+   3. 字級（`--t-*`）與舊名對照（`--bg` `--card` `--text`…）。
+      對照層是為了讓還沒改版的頁面先跟著新色票跑；元件改版時請直接用
+      上面的 token，對照層之後會拿掉。
+
+   主題由 <html data-theme="light|dark"> 決定，永遠是這兩個值之一。
+   偏好（含「跟系統」）存在 localStorage，由 app/layout.tsx 的 inline
+   script 在第一次繪製前解析完。見 components/ThemeProvider.tsx。
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f5f1e8;
+  --bg-surface: #fbf9f4;
+  --bg-sunken: #ebe5d8;
+  --border-subtle: #ddd5c5;
+  --border-control: #8f877b;
+  --ink: #2b2a26;
+  --ink-muted: #5c5850;
+  --ink-subtle: #6b665d;
+  --brand: #4a6b4f;
+  --brand-hover: #3c5841;
+  --brand-subtle: #e1e9db;
+  --on-brand: #fbf9f4;
+  --focus-ring: #4a6b4f;
+  --navy: #34465f;
+  --navy-subtle: #e1e6ed;
+  --danger: #a8352a;
+  --danger-subtle: #f6e3dd;
+  --warning: #85590f;
+  --warning-subtle: #f3e8d2;
+  --material-oat: #dccfb6;
+  --material-khaki: #b5a684;
+  --material-wood: #c7a47c;
+  --material-concrete: #a9a59d;
+  --material-brick: #b5684e;
+  --material-dusty-blue: #9aa9b6;
+  --material-dusty-rose: #c9aaa2;
+  --shadow-sm: 0 1px 2px rgba(74, 62, 44, 0.06);
+  --shadow-lg: 0 10px 30px rgba(74, 62, 44, 0.12);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #1b1a17;
+  --bg-surface: #23221e;
+  --bg-sunken: #151412;
+  --border-subtle: #34322d;
+  --border-control: #716b61;
+  --ink: #ede8de;
+  --ink-muted: #b5aea2;
+  --ink-subtle: #958e82;
+  --brand: #9cbf9a;
+  --brand-hover: #b3d1b0;
+  --brand-subtle: #273325;
+  --on-brand: #16201a;
+  --focus-ring: #9cbf9a;
+  --navy: #a3b6d1;
+  --navy-subtle: #1f2632;
+  --danger: #e8907f;
+  --danger-subtle: #33201b;
+  --warning: #d9b064;
+  --warning-subtle: #30271a;
+  --material-oat: #4a4336;
+  --material-khaki: #7d7259;
+  --material-wood: #9a7b57;
+  --material-concrete: #6e6b65;
+  --material-brick: #a8624b;
+  --material-dusty-blue: #5f6e7c;
+  --material-dusty-rose: #866c66;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+:root {
+  /* 字體。app/layout.tsx 用 next/font 載入後，第一順位會換成對應的 CSS 變數。 */
+  --font-serif: var(--font-noto-serif), "Noto Serif TC", "Songti TC", Georgia, serif;
+  --font-sans: var(--font-noto-sans), "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Noto Sans TC", ui-monospace, Menlo, monospace;
+
+  /* 間距：4px 格線，只用這幾個值 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* 圓角：小而克制，radius-lg 是上限；radius-full 只給圓點、switch 軌道 */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 9999px;
+
+  /* 動態：只做位移 ≤ 8px 與透明度 */
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* 版面 */
+  --nav-w: 232px;
+  --content-max: 1080px;
+}
+
+/* ============================================================
+   字級（handoff §1）。serif 只用在 display / h1 / h2。
+   ============================================================ */
+.t-display { margin: 0; font: 600 44px/56px var(--font-serif); letter-spacing: .02em; }
+.t-h1 { margin: 0; font: 600 30px/42px var(--font-serif); letter-spacing: .02em; }
+.t-h2 { margin: 0; font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
+.t-h3 { margin: 0; font: 500 17px/26px var(--font-sans); }
+.t-body { margin: 0; font: 400 15px/26px var(--font-sans); letter-spacing: .02em; }
+.t-body-sm { margin: 0; font: 400 13px/21px var(--font-sans); letter-spacing: .02em; }
+.t-label { margin: 0; font: 500 13px/20px var(--font-sans); letter-spacing: .02em; }
+.t-data { font: 500 14px/20px var(--font-mono); font-variant-numeric: tabular-nums; }
+.t-overline {
+  margin: 0; font: 500 11px/16px var(--font-mono); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-muted);
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import ThemeSwitch from "@/components/ThemeSwitch";
 import { api, errorMessage, EXPORT_URL } from "@/lib/api";
 import { shelfStats } from "@/lib/shelf";
 
@@ -44,7 +45,7 @@ export default function MePage() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">nextread</p>
+          <p className="eyebrow">My reading</p>
           <h1>我的閱讀</h1>
           <p className="sub">{year} 年已完讀 {stats.readThisYear} 本</p>
         </div>
@@ -100,13 +101,20 @@ export default function MePage() {
       </section>
 
       <section className="card">
-        <h2>資料</h2>
+        <h2>資料與設定</h2>
         {notice && (
           <div className="notice" role="status">
             {notice}
           </div>
         )}
         <div className="action-list">
+          <div className="action">
+            <span>
+              <b>夜晚模式</b>
+              <small>打開就換成深色主題，關掉會跟著系統設定走</small>
+            </span>
+            <ThemeSwitch />
+          </div>
           <button className="action" onClick={enrichAll} disabled={enriching || stats.missingInfo === 0}>
             <span>
               <b>補資料</b>
