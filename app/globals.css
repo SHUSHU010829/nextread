@@ -27,11 +27,15 @@ a { color: inherit; }
 /* ---------- 共用版面（handoff §3） ---------- */
 /* 外層由上而下：topbar 一條，內容在下面。選項不多，不需要側欄。 */
 .app { display: flex; flex-direction: column; min-height: 100vh; }
-.main { flex: 1; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8); }
+/* 一定要寫成 main.main：只寫 .main 的話，書籍列裡的 <span class="main"> 也會吃到
+   這組 48/32 的內距，整列被撐到兩倍高。 */
+main.main { flex: 1; min-width: 0; box-sizing: border-box; padding: var(--space-12) var(--space-8); }
 .page {
   max-width: var(--content-max); margin: 0 auto;
   display: flex; flex-direction: column; gap: var(--space-8);
 }
+/* 手帳自己一頁，頁面上只有手帳本人，所以不留標題的上緣空白 */
+.page-journal .journal { margin-top: 0; }
 
 /* ---------- 頂部導覽列 ---------- */
 .nav {
@@ -43,11 +47,10 @@ a { color: inherit; }
   display: flex; align-items: center; gap: var(--space-6);
 }
 .nav-brand {
-  display: flex; flex-direction: column; gap: 2px;
-  margin-right: auto; color: var(--ink); text-decoration: none;
+  display: flex; align-items: center; margin-right: auto;
+  color: var(--ink); text-decoration: none; border-radius: var(--radius-md);
 }
-.nav-brand:hover { color: var(--ink); }
-.nav-brand .t-h2 { font-size: 20px; line-height: 28px; }
+.nav-brand svg { display: block; }
 .nav-items { display: flex; align-items: center; gap: var(--space-2); }
 .nav-item {
   display: flex; align-items: center; gap: var(--space-2);
@@ -305,7 +308,8 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 
 .tag.score { color: var(--brand); font: 500 14px/20px var(--font-mono); font-variant-numeric: tabular-nums; }
 
-.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+/* 群組之間留的空白要比 .seg 裡選項之間（--space-6）更大，兩組篩選才不會看起來像同一排 */
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); align-items: center; margin-bottom: var(--space-2); }
 .list { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
 .row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-top: 1px solid var(--border-subtle); width: 100%; text-align: left; transition: background-color var(--duration-fast) var(--ease-soft); }
 .row:first-child { border-top: none; }
@@ -313,39 +317,6 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .row .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row .t { font: 500 15px/24px var(--font-sans); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .a { color: var(--ink-muted); font: 400 13px/21px var(--font-sans); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ---------- 書架（清單檢視） ---------- */
-/* 一排 --per 本（桌機 5 本），每排下面一塊木板，書就立在板子上 */
-.library {
-  --per: 5; --shelf-h: 178px;
-  margin-top: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-1);
-  border-radius: var(--radius-lg); background: var(--bg-sunken); border: 1px solid var(--border-subtle);
-}
-.shelf + .shelf { margin-top: 6px; }
-.shelf-books {
-  position: relative; display: grid; grid-template-columns: repeat(var(--per), 1fr); gap: 0 10px;
-  padding-bottom: 14px;
-}
-/* 木板：畫在固定高度的書位下緣，所以整排對得齊 */
-.shelf-books::after {
-  content: ""; position: absolute; left: -14px; right: -14px; top: var(--shelf-h); height: 11px;
-  background: var(--material-wood);
-  border-radius: var(--radius-sm);
-}
-.shelf-book { display: flex; flex-direction: column; min-width: 0; text-align: left; }
-/* 書立在板子上：高度固定，所以封面都踩在同一條線上 */
-.shelf-cover { display: flex; align-items: flex-end; justify-content: center; height: var(--shelf-h); padding-bottom: 2px; }
-.shelf-cover .cover-lg { width: auto; height: 160px; max-width: 100%; aspect-ratio: 2 / 3; }
-.shelf-book:hover .shelf-cover .cover { transform: translateY(-4px); }
-.shelf-cover .cover { transition: transform var(--duration-fast) var(--ease-soft); }
-.shelf-info { display: flex; flex-direction: column; gap: 3px; padding: 20px var(--space-1) 10px; min-width: 0; }
-.shelf-info .t {
-  font: 500 15px/24px var(--font-sans); letter-spacing: .02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.shelf-book:hover .shelf-info .t { color: var(--brand); }
-.shelf-info .a { color: var(--ink-muted); font: 400 13px/21px var(--font-sans); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shelf-info .m { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.shelf-info .rating-logos { margin-top: 2px; }
 
 /* ---------- 閱讀手帳 ---------- */
 /* 這一區刻意不照 SHUSHU 的扁平規則走：手繪感（歪一點的框線、紙膠帶、手寫字、
@@ -365,22 +336,17 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-page {
   position: relative; height: var(--j-page-h); overflow: hidden;
   display: flex; flex-direction: column; padding: var(--space-6) 26px 34px;
-  /* 兩層：上面是點陣格線，下面是紙的素材圖。素材圖是灰階的，靠 blend 跟 --paper
-     混出顏色，所以同一張圖在淺色是紙紋、在深色是檯燈下的紙，不用準備兩張。 */
+  /* 紙面就是素材圖，沒有另外畫格線。素材圖是灰階的，靠 blend 跟 --paper 混出顏色，
+     所以同一張紋路在淺色是紙紋、在深色是檯燈下的紙。 */
   background-color: var(--paper);
-  background-image: radial-gradient(var(--paper-line) 1px, transparent 1px), var(--paper-texture);
-  background-size: 20px 20px, var(--paper-texture-size);
-  background-position: 10px 10px, 0 0;
-  background-blend-mode: normal, var(--paper-texture-blend);
+  background-image: var(--paper-texture);
+  background-size: var(--paper-texture-size);
+  background-blend-mode: var(--paper-texture-blend);
 }
 .j-page.j-l { border-radius: 16px 4px 4px 16px; box-shadow: inset -16px 0 20px -16px rgba(40, 30, 20, .45); }
 .j-page.j-r { border-radius: 4px 16px 16px 4px; box-shadow: inset 16px 0 20px -16px rgba(40, 30, 20, .45); }
 .j-book.single .j-page.j-l { border-radius: 16px; box-shadow: none; }
-/* 空白頁沒有格線，但還是同一張紙 */
-.j-page.blank {
-  background-image: var(--paper-texture); background-size: var(--paper-texture-size);
-  background-position: 0 0; background-blend-mode: var(--paper-texture-blend); opacity: .55;
-}
+.j-page.blank { opacity: .55; }
 /* 書脊上的裝訂孔 */
 .j-page.j-r::before {
   content: ""; position: absolute; left: -3px; top: 36px; bottom: 36px; width: 6px;
@@ -575,8 +541,25 @@ dialog { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg)
 dialog::backdrop { background: rgba(43, 42, 38, .45); }
 /* 推薦視窗要放對話和建議卡，比編輯書籍寬一點 */
 .dlg-recommend { width: min(720px, calc(100vw - 32px)); }
+/* 關閉是右上角的 X，不是底下的按鈕列。標題列黏在上緣，內容長了捲動也關得掉。 */
+.dlg-recommend .body { padding: 0 20px 20px; }
+.dlg-top {
+  position: sticky; top: 0; z-index: 2; background: var(--bg-surface);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding: 20px 0 var(--space-4);
+}
+.dlg-top h3 { margin: 0; }
+.dlg-x {
+  flex: none; width: 36px; height: 36px; display: grid; place-items: center;
+  border: none; border-radius: var(--radius-md); background: transparent;
+  color: var(--ink-muted); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-soft), color var(--duration-fast) var(--ease-soft);
+}
+.dlg-x:hover { background: var(--bg-sunken); color: var(--ink); }
 .dlg-recommend .locked { padding-bottom: var(--space-2); }
-dialog form, dialog .body { padding: 20px 20px 0; }
+/* 只給 dialog 的直接子層。寫成 `dialog form` 的話，聊天輸入列（也是一個 form）
+   會再被內縮一次 20px，變成左右留白不一樣。 */
+dialog > form, dialog > .body { padding: 20px 20px 0; }
 dialog h3 { margin: 0 0 var(--space-4); font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 dialog h4 { margin: var(--space-6) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); font: 500 11px/16px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
 label { display: block; font: 500 13px/20px var(--font-sans); letter-spacing: .02em; color: var(--ink); margin: var(--space-3) 0 var(--space-1); }
@@ -624,7 +607,7 @@ textarea.short { min-height: 52px; }
   }
   .nav-menu .nav-item { height: 44px; }
   .nav-menu .nav-cta { height: 44px; justify-content: center; margin-top: var(--space-1); }
-  .main { padding: var(--space-6) var(--space-4) var(--space-12); }
+  main.main { padding: var(--space-6) var(--space-4) var(--space-12); }
   .page { gap: var(--space-6); }
   h1 { font-size: 26px; }
   .page-head { flex-direction: column; align-items: flex-start; }
@@ -642,12 +625,6 @@ textarea.short { min-height: 52px; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
   .cover-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-4) var(--space-3); }
-  .library { --shelf-h: 132px; padding: var(--space-2) var(--space-2) 2px; border-left-width: 7px; border-right-width: 7px; }
-  .shelf-books { gap: 0 var(--space-2); }
-  .shelf-books::after { left: -8px; right: -8px; }
-  .shelf-cover .cover-lg { height: 118px; }
-  .shelf-info { padding: var(--space-4) 2px var(--space-2); }
-  .shelf-info .t { font-size: 13px; }
   .journal { --j-page-h: 540px; }
   .j-page { padding: var(--space-4) var(--space-4) var(--space-8); }
   .j-page.j-l .j-folio { left: var(--space-4); }

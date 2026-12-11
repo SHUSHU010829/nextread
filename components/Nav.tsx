@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./AppProvider";
+import { IconLogo } from "./icons";
 
 /**
  * 頂部導覽列。
@@ -34,6 +35,17 @@ const User = () => (
   </svg>
 );
 
+const Notebook = () => (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M2 6h4" />
+    <path d="M2 10h4" />
+    <path d="M2 14h4" />
+    <path d="M2 18h4" />
+    <rect width="16" height="20" x="4" y="2" rx="2" />
+    <path d="M16 2v20" />
+  </svg>
+);
+
 const Menu = () => (
   <svg viewBox="0 0 24 24" aria-hidden>
     <path d="M4 6h16" />
@@ -51,6 +63,7 @@ const Close = () => (
 
 const ITEMS = [
   { href: "/", label: "書櫃", Icon: Library },
+  { href: "/journal", label: "手帳", Icon: Notebook },
   { href: "/me", label: "我的", Icon: User },
 ];
 
@@ -99,9 +112,8 @@ export default function Nav() {
 
   return (
     <header className="nav" ref={menuRef}>
-      <Link href="/" className="nav-brand">
-        <span className="t-h2">NextRead</span>
-        <span className="t-overline">Reading log</span>
+      <Link href="/" className="nav-brand" aria-label="NextRead 首頁">
+        <IconLogo size={36} />
       </Link>
 
       {/* 寬螢幕：導覽直接攤在列上 */}
