@@ -35,6 +35,7 @@ main.main { flex: 1; min-width: 0; box-sizing: border-box; padding: var(--space-
   display: flex; flex-direction: column; gap: var(--space-8);
 }
 /* 手帳自己一頁，頁面上只有手帳本人，所以不留標題的上緣空白 */
+.page-journal { max-width: min(1320px, 100%); }
 .page-journal .journal { margin-top: 0; }
 
 /* ---------- 頂部導覽列 ---------- */
@@ -323,7 +324,7 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
    螢光筆）就是手帳的設計本身。顏色一律取自 token（含 DESIGN.md §2.4 的手帳材質），
    不規則圓角與旋轉角度是刻意寫死的造型，不是漏掉的 token。 */
 /* 頁面高度固定，寫不完就把字縮小（見 Journal.tsx 的 useFitText） */
-.journal { margin-top: var(--space-2); font-family: var(--font-hand-cjk); --j-page-h: 600px; }
+.journal { margin-top: var(--space-2); font-family: var(--font-hand-cjk); --j-page-h: 760px; }
 .j-book {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   perspective: 3200px; perspective-origin: center 55%; border-radius: 16px;
@@ -366,7 +367,8 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-entries.clipped { mask-image: linear-gradient(to bottom, black calc(100% - 30px), transparent); }
 .j-blank { color: var(--ink-muted); font-size: 0.93em; margin: 0; font-family: var(--font-hand); }
 /* 頁碼寫在外側下角：左頁靠左、右頁靠右 */
-.j-folio { position: absolute; bottom: 10px; font: 600 15px/1 var(--font-hand); color: var(--ink-muted); }
+/* 頁碼是標示，不是手寫的內容，所以用等寬數字而不是手寫體 */
+.j-folio { position: absolute; bottom: 10px; font: 500 12px/1 var(--font-mono); letter-spacing: .08em; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
 .j-page.j-l .j-folio { left: 26px; }
 .j-page.j-r .j-folio { right: 26px; }
 
@@ -453,6 +455,12 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; box-shadow: var(--shadow-lg); }
 .j-face > .j-page { height: 100%; }
 .j-face.back { transform: rotateY(180deg); }
+/* 用拖的時候角度由指標決定，所以關掉 keyframe，改吃 inline transform；
+   放手後加上 releasing 讓它自己轉完或彈回去。 */
+.j-leaf.dragging { animation: none; }
+.j-leaf.releasing { transition: transform var(--duration-base) var(--ease-soft); }
+.j-book.grabbing { cursor: grabbing; user-select: none; }
+.j-book { touch-action: pan-y; }
 @keyframes leaf-next { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
 @keyframes leaf-prev { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -625,7 +633,7 @@ textarea.short { min-height: 52px; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
   .cover-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-4) var(--space-3); }
-  .journal { --j-page-h: 540px; }
+  .journal { --j-page-h: 600px; }
   .j-page { padding: var(--space-4) var(--space-4) var(--space-8); }
   .j-page.j-l .j-folio { left: var(--space-4); }
   .j-entries { gap: 1.07em; }

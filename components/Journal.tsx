@@ -6,17 +6,25 @@ import type { Book } from "@/lib/types";
 import JournalEntry from "./JournalEntry";
 import { NARROW, useMedia } from "./useMedia";
 
-/** 一頁最多放幾本書。 */
-const PER_PAGE = 2;
+/** 一頁最多放幾本書（跨頁的紙比較大，手機單頁放少一點）。 */
+const PER_PAGE = 3;
+const PER_PAGE_NARROW = 2;
 /**
  * 一頁大概寫得下多少字（含封面、日期那排佔掉的位置換算成的字數）。
  * 寫很多的書會自己佔一頁，剩下的交給 useFitText 把字縮到剛好。
  */
-const PAGE_BUDGET = 560;
+const PAGE_BUDGET = 740;
+const PAGE_BUDGET_NARROW = 560;
 /** 一本書的封面、書名、日期那一排，大約佔掉這麼多字的高度。 */
 const ENTRY_HEAD = 110;
 /** 翻頁動畫長度，要跟 globals.css 的 j-leaf 動畫一致。 */
 const FLIP_MS = 620;
+/** 放手後轉完（或彈回去）的長度，要跟 globals.css 的 .j-leaf.releasing 一致。 */
+const RELEASE_MS = 240;
+/** 滑超過這麼多像素才算在拖紙，不然就當成點一下。 */
+const DRAG_SLOP = 6;
+/** 放手時翻過這個比例就翻過去，否則彈回原頁。 */
+const DRAG_COMMIT = 0.4;
 /** 字最小只縮到原本的幾成；再多就只能像寫到頁尾一樣被切掉。 */
 const MIN_FIT = 0.56;
 /** 找字級時二分幾次；次數越多越貼近頁尾。 */
@@ -31,13 +39,13 @@ function weigh(b: Book): number {
 }
 
 /** 把書分頁：一頁最多兩本，心得寫很多的書就讓它自己佔一頁。 */
-function paginate(books: Book[]): Book[][] {
+function paginate(books: Book[], perPage: number, budget: number): Book[][] {
   const out: Book[][] = [];
   let page: Book[] = [];
   let used = 0;
   for (const b of books) {
     const w = weigh(b);
-    if (page.length && (page.length >= PER_PAGE || used + w > PAGE_BUDGET)) {
+    if (page.length && (page.length >= perPage || used + w > budget)) {
       out.push(page);
       page = [];
       used = 0;
@@ -124,12 +132,18 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
   const single = useMedia(NARROW);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   // 固定住每頁的內容，翻頁重繪時才不會重新量一次字級
-  const pages = useMemo(() => paginate(books), [books]);
+  const pages = useMemo(
+    () => paginate(books, single ? PER_PAGE_NARROW : PER_PAGE, single ? PAGE_BUDGET_NARROW : PAGE_BUDGET),
+    [books, single],
+  );
   // 單頁模式一張紙一頁，跨頁模式一張紙兩頁
   const sheets = single ? pages.length : Math.ceil(pages.length / 2);
 
   const [sheet, setSheet] = useState(0);
   const [turning, setTurning] = useState<Turn | null>(null);
+  // 用手拖的翻頁：progress 0 是還沒翻、1 是翻完；releasing 是放手後自己轉完的那段
+  const [drag, setDrag] = useState<{ dir: Turn; progress: number; releasing: boolean } | null>(null);
+  const dragRef = useRef<{ dir: Turn; x0: number; span: number; id: number; moved: boolean; progress: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stop = () => {
@@ -141,6 +155,8 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
   useEffect(() => {
     stop();
     setTurning(null);
+    setDrag(null);
+    dragRef.current = null;
     setSheet(0);
   }, [books, single]);
 
@@ -149,7 +165,7 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
   const go = useCallback(
     (dir: Turn) => {
       const target = sheet + (dir === "next" ? 1 : -1);
-      if (turning || target < 0 || target >= sheets) return;
+      if (turning || drag || target < 0 || target >= sheets) return;
       if (reduced) {
         setSheet(target);
         return;
@@ -161,7 +177,7 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
         timer.current = null;
       }, FLIP_MS);
     },
-    [reduced, sheet, sheets, turning],
+    [drag, reduced, sheet, sheets, turning],
   );
 
   // 左右方向鍵翻頁（輸入中或有對話框開著時不攔）
@@ -178,6 +194,61 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
 
+  /**
+   * 用手把紙拉過去：按在右半邊往左拉就是下一頁，按在左半邊往右拉就是上一頁。
+   * 拉到哪紙就轉到哪，放手時過半就翻過去，沒過就彈回原頁（點一下翻頁仍然可用）。
+   */
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (turning || drag || reduced) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // 點書名是打開那本書，不是翻頁
+    if ((e.target as HTMLElement).closest(".j-open")) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const dir: Turn = e.clientX - box.left > box.width / 2 ? "next" : "prev";
+    const target = sheet + (dir === "next" ? 1 : -1);
+    if (target < 0 || target >= sheets) return;
+    dragRef.current = {
+      dir,
+      x0: e.clientX,
+      span: single ? box.width : box.width / 2,
+      id: e.pointerId,
+      moved: false,
+      progress: 0,
+    };
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0;
+    if (!d.moved) {
+      if (Math.abs(dx) < DRAG_SLOP) return;
+      d.moved = true;
+      // 真的開始拉了才抓住指標：按下去就抓的話，click 會被轉到書本身，
+      // 點擊翻頁的按鈕就收不到了。
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    // next 是往左拉、prev 是往右拉
+    d.progress = Math.max(0, Math.min(1, (d.dir === "next" ? -dx : dx) / d.span));
+    setDrag({ dir: d.dir, progress: d.progress, releasing: false });
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || e.pointerId !== d.id) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!d.moved) return; // 沒拉動就是點一下，交給 .j-turn 的 onClick
+    const commit = d.progress >= DRAG_COMMIT;
+    setDrag({ dir: d.dir, progress: commit ? 1 : 0, releasing: true });
+    stop();
+    timer.current = setTimeout(() => {
+      if (commit) setSheet((n) => n + (d.dir === "next" ? 1 : -1));
+      setDrag(null);
+      timer.current = null;
+    }, RELEASE_MS);
+  }
+
   if (!books.length) return null;
 
   // 這張紙現在的頁碼；單頁模式只有左頁
@@ -188,33 +259,51 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
    * 翻頁時底下那層先換成「翻完以後會看到的那一頁」，上面那張紙的正面是翻走的頁、
    * 背面是翻出來的頁，轉到一半剛好交接。
    */
-  const baseLeft = turning === "prev" ? left - (single ? 1 : 2) : left;
-  const baseRight = turning === "next" ? (single ? -1 : right + 2) : right;
-  const leafFront = turning === "next" && !single ? right : left;
-  const leafBack = turning === "next" ? (single ? left + 1 : left + 2) : left - 1;
+  // 點擊翻頁和拖曳翻頁用同一套頁碼
+  const dir: Turn | null = turning ?? drag?.dir ?? null;
+  const baseLeft = dir === "prev" ? left - (single ? 1 : 2) : left;
+  const baseRight = dir === "next" ? (single ? -1 : right + 2) : right;
+  const leafFront = dir === "next" && !single ? right : left;
+  const leafBack = dir === "next" ? (single ? left + 1 : left + 2) : left - 1;
+  const angle = drag ? drag.progress * 180 * (drag.dir === "next" ? -1 : 1) : 0;
   // 用函式而不是內層元件，元件型別才不會每次 render 都換掉、把量好的字級重算一遍
   const page = (index: number, side: "l" | "r") => <JournalPage index={index} side={side} pages={pages} onOpen={onOpen} />;
 
   return (
     <div className="journal">
-      <div className={"j-book" + (single ? " single" : "")}>
+      <div
+        className={"j-book" + (single ? " single" : "") + (drag && !drag.releasing ? " grabbing" : "")}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
         {page(baseLeft, "l")}
         {!single && page(baseRight, "r")}
 
-        {turning && (
-          <div className={`j-leaf ${turning}` + (single ? " single" : "")} aria-hidden>
-            <div className="j-face front">{page(leafFront, turning === "next" && !single ? "r" : "l")}</div>
-            <div className="j-face back">{page(leafBack, turning === "next" ? "l" : "r")}</div>
+        {dir && (
+          <div
+            className={
+              `j-leaf ${dir}` +
+              (single ? " single" : "") +
+              (drag ? " dragging" : "") +
+              (drag?.releasing ? " releasing" : "")
+            }
+            style={drag ? { transform: `rotateY(${angle}deg)` } : undefined}
+            aria-hidden
+          >
+            <div className="j-face front">{page(leafFront, dir === "next" && !single ? "r" : "l")}</div>
+            <div className="j-face back">{page(leafBack, dir === "next" ? "l" : "r")}</div>
           </div>
         )}
 
-        {/* 翻頁就點書：左頁的左半邊回上一頁，右頁的右半邊翻下一頁 */}
-        {!turning && sheet > 0 && (
+        {/* 翻頁也可以用點的：左頁的左半邊回上一頁，右頁的右半邊翻下一頁 */}
+        {!dir && sheet > 0 && (
           <button className="j-turn prev" onClick={() => go("prev")} aria-label="上一頁" title="上一頁">
             <span aria-hidden>←</span>
           </button>
         )}
-        {!turning && sheet < sheets - 1 && (
+        {!dir && sheet < sheets - 1 && (
           <button className="j-turn next" onClick={() => go("next")} aria-label="下一頁" title="下一頁">
             <span aria-hidden>→</span>
           </button>
