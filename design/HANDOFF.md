@@ -129,6 +129,9 @@ Icon 用 `lucide-react`，stroke 1.5，16 / 20px。側欄用 `Sparkles`（推薦
 一定是「圓點 + 文字」，不能只靠顏色。
 
 ### 書櫃・手帳（`Shelf-Journal.dc.html`）
+
+> 手帳已改成獨立頁面 `/journal` 的實體書樣式，視覺以 `DESIGN.md` §2.4 為準，下面是當初的設計稿規格。
+
 - 頁首副標：`共 12 本・完讀 11・在讀 0・想讀 0`。
 - **未讀書單**：h2 + 右側 body-sm 說明；沒資料時，bordered 容器裡放 EmptyState（inbox icon，「還沒有想讀的書」「在推薦頁按「加入想讀」，推薦分數和理由會一起存下來。」）。
 - **閱讀手帳**：h2 + 說明，右邊 Tabs「手帳 / 清單」（切換兩種視圖，可以用 query string 或 state）。

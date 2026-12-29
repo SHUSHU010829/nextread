@@ -34,16 +34,20 @@ export const COVER_MATERIALS = ["oat", "khaki", "wood", "concrete", "dusty-blue"
 
 export type CoverMaterial = (typeof COVER_MATERIALS)[number];
 
-/**
- * 用書的 id（沒有 id 就用書名）雜湊出固定的材質色，
- * 同一本書在列表、手帳、書櫃裡都會是同一個顏色，重新整理也不會變。
- * FNV-1a：短字串夠分散，而且在各平台上結果一致。
- */
-export function coverMaterial(key: string): CoverMaterial {
+/** FNV-1a：短字串夠分散，而且在各平台上結果一致。 */
+export function hashKey(key: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {
     h ^= key.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return COVER_MATERIALS[h % COVER_MATERIALS.length];
+  return h;
+}
+
+/**
+ * 用書的 id（沒有 id 就用書名）雜湊出固定的材質色，
+ * 同一本書在列表、手帳、書櫃裡都會是同一個顏色，重新整理也不會變。
+ */
+export function coverMaterial(key: string): CoverMaterial {
+  return COVER_MATERIALS[hashKey(key) % COVER_MATERIALS.length];
 }
