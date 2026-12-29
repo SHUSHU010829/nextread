@@ -1,7 +1,9 @@
 "use client";
 
-// 手帳上的一本書：封面、閱讀期間、螢光筆重點句、三個引導問題與心得。
+// 手帳上的一本書：貼上去的封面、閱讀期間、螢光筆重點句、三個引導問題與心得。
+// 沒有外框，直接寫在紙上；每本書的歪斜、膠帶、封面貼哪邊都由 id 決定，重新整理不會變。
 // 只有書名（含日期那一行）可以點，點了就打開編輯；頁面其他地方留給翻頁。
+import { hashKey } from "@/lib/cover";
 import { formatDay, readingDays, readingPeriod } from "@/lib/shelf";
 import { STATUS_LABEL, type Book } from "@/lib/types";
 import { Cover, RatingLogos } from "./BookBits";
@@ -12,60 +14,66 @@ const ASKS = [
   { key: "recommend_to", label: "推薦給" },
 ] as const;
 
+const TAPES = ["marker", "rose", "blue"] as const;
+
+/** 從雜湊值的某幾個位元取出 -max ~ max 的角度。 */
+function tilt(hash: number, shift: number, max: number): string {
+  return `${((((hash >>> shift) & 15) / 7.5 - 1) * max).toFixed(2)}deg`;
+}
+
 export default function JournalEntry({ book, onOpen }: { book: Book; onOpen: (b: Book) => void }) {
   const answers = ASKS.map((a) => ({ ...a, text: book[a.key].trim() }));
   const filled = answers.filter((a) => a.text);
-  const missing = answers.filter((a) => !a.text);
   const period = readingPeriod(book);
   const days = readingDays(book);
   const note = book.note.trim();
   const highlight = book.highlight.trim();
+  const missing = [...(highlight ? [] : ["代表這本書的句子"]), ...answers.filter((a) => !a.text).map((a) => a.label)];
+
+  const hash = hashKey(book.id);
+  const style = {
+    "--tilt-cover": tilt(hash, 0, 3.2),
+    "--tilt-tape": tilt(hash, 4, 9),
+    "--tilt-text": tilt(hash, 8, 0.45),
+    "--tilt-stamp": tilt(hash, 12, 9),
+  } as React.CSSProperties;
 
   return (
-    <div className="j-entry">
-      <div className="j-head">
-        <span className="j-cover">
-          <Cover src={book.cover_url} title={book.title} id={book.id} size="md" />
+    <div className="j-entry" style={style}>
+      <span className="j-cover" data-tape={TAPES[(hash >>> 16) % TAPES.length]}>
+        <Cover src={book.cover_url} title={book.title} id={book.id} size="md" />
+      </span>
+
+      <div className="j-title">
+        {/* 點書名就打開編輯；日期直接寫在書名旁邊 */}
+        <button className="j-open" onClick={() => onOpen(book)} aria-label={`編輯《${book.title}》的手帳`}>
+          <span className="t">{book.title}</span>
+          {period ? <span className="j-date">{period}</span> : <span className="j-date ghost">還沒記日期</span>}
+        </button>
+        {book.author && <span className="a">{book.author}</span>}
+        <span className="j-meta">
+          {days !== null && <span className="j-days">共 {days} 天</span>}
+          <RatingLogos rating={book.rating} />
+          {book.status !== "read" && <span className="j-stamp">{STATUS_LABEL[book.status]}</span>}
         </span>
-        <div className="j-title">
-          {/* 點書名就打開編輯；日期直接寫在書名旁邊 */}
-          <button className="j-open" onClick={() => onOpen(book)} aria-label={`編輯《${book.title}》的手帳`}>
-            <span className="t">{book.title}</span>
-            {period ? <span className="j-date">{period}</span> : <span className="j-date ghost">還沒記日期</span>}
-          </button>
-          {book.author && <span className="a">{book.author}</span>}
-          <span className="j-meta">
-            {days !== null && <span className="j-days">共 {days} 天</span>}
-            {book.status !== "read" && <span className="chip">{STATUS_LABEL[book.status]}</span>}
-            <RatingLogos rating={book.rating} />
-          </span>
-        </div>
       </div>
 
-      {highlight ? (
+      {highlight && (
         <p className={"j-highlight" + (book.status === "dropped" ? " alt" : "")}>
           <mark>{highlight}</mark>
         </p>
-      ) : (
-        <p className="j-highlight ghost">還沒畫下代表這本書的句子</p>
       )}
 
-      {filled.length > 0 && (
-        <div className="j-asks">
-          {filled.map((a) => (
-            <span key={a.key} className="j-ask">
-              <span className="q">{a.label}</span>
-              <span className="ans">{a.text}</span>
-            </span>
-          ))}
-        </div>
-      )}
+      {filled.map((a) => (
+        <p key={a.key} className="j-ask">
+          <span className="q">{a.label}</span>
+          {a.text}
+        </p>
+      ))}
 
       {note && <p className="j-note">{note}</p>}
 
-      {missing.length > 0 && (
-        <p className="j-todo">還沒寫下「{missing.map((m) => m.label).join("」「")}」 · 點書名補上</p>
-      )}
+      {missing.length > 0 && <p className="j-todo">還沒寫下「{missing.join("」「")}」 · 點書名補上</p>}
 
       {book.status === "want" && book.rec_at && <p className="j-todo">推薦於 {formatDay(book.rec_at)}</p>}
     </div>
