@@ -15,8 +15,8 @@ const PER_PAGE_NARROW = 2;
  * 一頁大概寫得下多少字（含封面、日期那排佔掉的位置換算成的字數）。
  * 寫很多的書會自己佔一頁，剩下的交給 useFitText 把字縮到剛好。
  */
-const PAGE_BUDGET = 620;
-const PAGE_BUDGET_NARROW = 400;
+const PAGE_BUDGET = 800;
+const PAGE_BUDGET_NARROW = 500;
 /** 一本書的封面、書名、日期那一排，大約佔掉這麼多字的高度。 */
 const ENTRY_HEAD = 150;
 /** 點一下翻頁要多久。 */
@@ -88,7 +88,8 @@ function useFitText(list: Book[] | null) {
     if (!el || !list) return;
     let live = true;
     const overflows = () => el.scrollHeight > el.clientHeight + 1;
-    const apply = (scale: number) => el.style.setProperty("--fit", scale.toFixed(3));
+    // 寫在整頁上：紙上的點格要跟著行高一起縮，字才會繼續踩在格子上
+    const apply = (scale: number) => el.parentElement?.style.setProperty("--fit", scale.toFixed(3));
     const fits = (scale: number) => {
       apply(scale);
       return !overflows();
@@ -203,6 +204,23 @@ function Leaf({ hinge, front, back }: { hinge: "l" | "r"; front: React.ReactNode
     <div className={`j-leaf hinge-${hinge}`} style={{ "--strips": STRIPS } as React.CSSProperties} aria-hidden inert>
       {strip}
     </div>
+  );
+}
+
+/**
+ * 墨水濾鏡：先用低頻雜訊把筆畫邊緣推歪不到 1px，再用高頻雜訊讓濃淡不均，
+ * 像筆尖劃過有纖維的紙。文字本身還是文字，可以選取、可以被朗讀。
+ */
+function InkFilter() {
+  return (
+    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
+      <filter id="j-ink" x="-2%" y="-10%" width="104%" height="120%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="4" result="grain" />
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="rough" />
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1.3 0 0.3" result="dry" />
+        <feComposite in="rough" in2="dry" operator="in" />
+      </filter>
+    </svg>
   );
 }
 
@@ -390,6 +408,7 @@ export default function Journal({ books, onOpen }: { books: Book[]; onOpen: (b: 
 
   return (
     <div className="journal">
+      <InkFilter />
       <div className={"j-book" + (single ? " single" : "")}>
         <span className="j-ribbon" aria-hidden />
         <div
