@@ -162,11 +162,6 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .r0 { color: var(--ink-muted); }
 .r-1 { color: var(--danger); }
 
-/* 評價：用 logo 當標記，亮起來的數量對應喜歡的程度 */
-.rating-logos { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
-.rating-logos svg { display: block; border-radius: var(--radius-sm); }
-.rating-logos .mark { display: inline-flex; transition: opacity var(--duration-fast) var(--ease-soft); }
-.rating-logos .mark.off { opacity: .22; filter: grayscale(1); }
 
 .score-badge {
   display: inline-grid; place-items: center; min-width: 36px; height: 28px; padding: 0 var(--space-2);
@@ -395,7 +390,7 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
   flex: 1; min-height: 0; overflow: hidden;
   /* 膠帶和歪掉的封面會超出一點，留給它們不被裁掉的空間 */
   margin: -14px -12px 0; padding: 14px 12px 0;
-  display: flex; flex-direction: column; gap: calc(var(--line) * 2);
+  display: flex; flex-direction: column; gap: var(--line);
   font-size: calc(15px * var(--fit, 1)); line-height: var(--line);
 }
 .j-entries > * { flex: 0 0 auto; }
@@ -461,14 +456,15 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-title .a { display: block; font: 400 .94em/var(--line) var(--font-hand); color: var(--ink-muted); }
 .j-title .j-meta { display: flex; align-items: center; gap: .6em; height: var(--line); }
 .j-title .j-meta:empty { display: none; }
-.j-meta .rating-logos svg { width: 1.07em; height: 1.07em; }
 /* 日期就寫在書名旁邊，不加框 */
 .j-date { font: 600 1.12em/0 var(--font-hand); letter-spacing: .02em; color: var(--brand); white-space: nowrap; }
 .j-date.ghost { color: var(--ink-subtle); font-weight: 500; }
 .j-days { font: 600 1em/1 var(--font-hand); color: var(--ink-muted); }
-/* 棄讀：蓋上去的印章 */
+/* 超級喜歡：手畫的星星 */
+.j-star { width: 1.5em; height: 1.5em; transform: rotate(var(--tilt-stamp)); fill: var(--marker); stroke: var(--ink-pen); stroke-width: 1.6; stroke-linejoin: round; }
+/* 棄讀、不喜歡：蓋上去的印章 */
 .j-stamp {
-  margin-left: .4em; padding: .75em .5em; transform: rotate(var(--tilt-stamp));
+  padding: .75em .5em; transform: rotate(var(--tilt-stamp));
   font: 400 .94em/0 var(--font-hand-cjk); letter-spacing: .16em; color: var(--navy);
   border: 1.5px solid currentColor; border-radius: 3px 5px 2px 4px; opacity: .8;
 }
@@ -501,38 +497,25 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
   .j-date { white-space: normal; }
 }
 
-/* 翻頁的那張紙：一條一條接起來的紙條，角度由 Journal.tsx 的 paint 寫進來 */
+/* 翻頁的那張紙：沿著斜摺線切開的幾片，角度由 Journal.tsx 的 paint 寫進來（見 lib/page-curl.ts） */
 .j-leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; z-index: 5; pointer-events: none; }
 .j-leaf.hinge-l { right: 0; }
 .j-leaf.hinge-r { left: 0; }
 .j-book.single .j-leaf { width: 100%; }
-.j-strip { position: absolute; top: 0; bottom: 0; width: 100%; transform-style: preserve-3d; will-change: transform; }
-.j-leaf > .j-strip { width: calc(100% / var(--strips)); }
-.hinge-l .j-strip { left: 100%; transform-origin: left center; }
-.hinge-r .j-strip { right: 100%; transform-origin: right center; }
-.j-leaf.hinge-l > .j-strip { left: 0; }
-.j-leaf.hinge-r > .j-strip { right: 0; }
+.j-strip { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 /* 翻動中的紙不套墨水效果：每一格重算濾鏡會掉格，動起來也看不出差別 */
 .j-leaf .j-title, .j-leaf .j-entry p { filter: none; mix-blend-mode: normal; }
-/* 左右各多露 1px，紙條之間才不會有縫 */
-.j-face { position: absolute; inset: 0 -1px; backface-visibility: hidden; overflow: hidden; }
+.j-face { position: absolute; overflow: hidden; backface-visibility: hidden; }
 .j-face.back { transform: rotateY(180deg); }
-.j-slice {
-  position: absolute; top: 0; bottom: 0; width: calc((100% - 2px) * var(--strips));
-  left: calc(1px - (100% - 2px) * var(--slice));
-}
-.j-face::after {
-  content: ""; position: absolute; inset: 0; z-index: 5;
-  background: linear-gradient(var(--outward), rgb(var(--paper-shade) / var(--shade-in, 0)), rgb(var(--paper-shade) / var(--shade-out, 0)));
-}
-.hinge-l .front::after, .hinge-r .back::after { --outward: to right; }
-.hinge-l .back::after, .hinge-r .front::after { --outward: to left; }
-/* 掀起來的紙投在底下那兩頁上的影子 */
+.j-slice { position: absolute; }
+.j-shade { position: absolute; inset: 0; z-index: 5; opacity: 0; will-change: opacity; }
+/* 紙投在底下的影子：從書脊伸到紙的外緣，跟著紙一起移動 */
 .j-cast {
-  position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: var(--lift, 0);
-  background: linear-gradient(to right, transparent 8%, rgb(var(--paper-shade) / .26) 50%, transparent 92%);
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 4; pointer-events: none;
+  opacity: 0; transform-origin: left center; will-change: transform, opacity;
+  background: linear-gradient(to right, rgb(var(--paper-shade) / .34), rgb(var(--paper-shade) / .24) 72%, transparent);
 }
-.j-book.single .j-cast { background: linear-gradient(to right, rgb(var(--paper-shade) / .26), transparent 85%); }
+.j-book.single .j-cast { left: 0; width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .j-stack { transition: none; }
 }
@@ -711,5 +694,4 @@ textarea.short { min-height: 52px; }
   .journal { --j-page-h: 600px; }
   .j-page { --page-top: var(--space-6); }
   .j-page.j-r { padding: var(--page-top) var(--space-4) var(--space-12) var(--space-8); }
-  .j-entries { gap: var(--line); }
 }
