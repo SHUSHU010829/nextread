@@ -34,7 +34,7 @@ export default function JournalEntry({ book, onOpen }: { book: Book; onOpen: (b:
   const style = {
     "--tilt-cover": tilt(hash, 0, 3.2),
     "--tilt-tape": tilt(hash, 4, 9),
-    "--tilt-text": tilt(hash, 8, 0.45),
+    "--tilt-text": tilt(hash, 8, 0.2),
     "--tilt-stamp": tilt(hash, 12, 9),
   } as React.CSSProperties;
 
