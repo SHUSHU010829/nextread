@@ -53,6 +53,16 @@ export const IconSend = ({ size = 18 }: P) =>
 
 export const IconArrow = ({ size = 16 }: P) => svg(size, <path d="M7 17L17 7M8 7h9v9" />);
 
+export const IconChevron = ({ size = 16 }: P) => svg(size, <path d="m6 9 6 6 6-6" />);
+
+export const IconCalendar = ({ size = 16 }: P) =>
+  svg(size, (
+    <>
+      <path d="M8 2v4M16 2v4M3 10h18" />
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+    </>
+  ));
+
 export const IconClose = ({ size = 20 }: P) => svg(size, <path d="M18 6 6 18M6 6l12 12" />);
 
 /**

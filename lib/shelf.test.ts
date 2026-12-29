@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, journalList, parseCategories, readingDays, readingPeriod, shelfStats, wantList } from "./shelf.ts";
+import { answersIntoNote, applyFilter, applyLookup, DEFAULT_FILTER, emptyInput, journalList, parseCategories, readingDays, readingPeriod, shelfStats, wantList } from "./shelf.ts";
 import type { Book } from "./types.ts";
 
 function book(p: Partial<Book>): Book {
@@ -116,4 +116,12 @@ test("readingPeriod 與 readingDays", () => {
   assert.equal(readingDays(book({ started_at: "2026-08-20", finished_at: "2026-09-01" })), 13);
   assert.equal(readingDays(book({ finished_at: "2026-09-01" })), null);
   assert.equal(readingDays(book({ started_at: "2026-09-02", finished_at: "2026-09-01" })), null); // 日期顛倒
+});
+
+test("以前填的三個問題會搬進心得，原本的心得留在後面", () => {
+  const moved = answersIntoNote(emptyInput({ why_read: "朋友推薦", recommend_to: " 上班族 ", note: "很好看" }));
+  assert.equal(moved.note, "為什麼想讀：朋友推薦\n推薦給：上班族\n很好看");
+  assert.deepEqual([moved.why_read, moved.one_line, moved.recommend_to], ["", "", ""]);
+  const plain = emptyInput({ note: "只有心得" });
+  assert.equal(answersIntoNote(plain), plain);
 });

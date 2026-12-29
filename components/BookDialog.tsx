@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, errorMessage } from "@/lib/api";
 import { normalizeISBN } from "@/lib/server/books";
-import { applyLookup, bookToInput, emptyInput, parseCategories, today } from "@/lib/shelf";
+import { answersIntoNote, applyLookup, bookToInput, emptyInput, parseCategories, today } from "@/lib/shelf";
 import { canRate, type Book, type BookInput, type LookupResult, type Rating, type Status } from "@/lib/types";
-import { CoverFallback } from "./BookBits";
-import Seg from "./Seg";
+import { Cover, CoverFallback } from "./BookBits";
+import Choice from "./Choice";
+import DateField from "./DateField";
+import { IconChevron, IconClose } from "./icons";
 
 const STATUS_OPTS: { value: Status; label: string }[] = [
   { value: "read", label: "完讀" },
@@ -22,6 +25,9 @@ const RATING_OPTS: { value: RatingValue; label: string }[] = [
   { value: "-1", label: "不喜歡" },
   { value: "", label: "未評價" },
 ];
+
+/** 寫不出心得時可以想想的問題，只是提示，不用一題一題回答。 */
+const NOTE_PROMPTS = ["為什麼想讀這本書？", "用一句話說明這本書", "我會推薦這本書給誰？"];
 
 const toRating = (v: RatingValue): Rating => (v === "" ? null : (Number(v) as Rating));
 const fromRating = (r: Rating): RatingValue => (r === null ? "" : (String(r) as RatingValue));
@@ -42,7 +48,7 @@ export default function BookDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<BookInput>(() =>
-    book ? bookToInput(book) : emptyInput({ finished_at: today(), ...preset }),
+    book ? answersIntoNote(bookToInput(book)) : emptyInput({ finished_at: today(), ...preset }),
   );
   const [categoriesText, setCategoriesText] = useState(() => (book?.categories ?? preset?.categories ?? []).join("、"));
   const [error, setError] = useState("");
@@ -52,6 +58,10 @@ export default function BookDialog({
   // 已經有書籍資料的書，編輯時不用再查一次；只有新增、或舊書的資料還空著才顯示查詢
   const hasBookData = !!book && !!(book.isbn || book.description || book.cover_url || book.author);
   const showLookup = !hasBookData;
+
+  // 編輯時書籍資料通常不用再動，先收成一行；新增的書、資料還空著的書就直接攤開
+  const [infoOpen, setInfoOpen] = useState(showLookup);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<LookupResult[] | null>(null);
@@ -112,7 +122,14 @@ export default function BookDialog({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.title.trim() || saving) return;
+    if (saving) return;
+    if (!form.title.trim()) {
+      // 書名可能收在摺疊區裡，要先攤開才看得到哪裡沒填
+      flushSync(() => setInfoOpen(true));
+      setError("還沒填書名，填好再存一次。");
+      titleRef.current?.focus();
+      return;
+    }
     setSaving(true);
     setError("");
     const input = { ...form, categories: parseCategories(categoriesText) };
@@ -141,8 +158,13 @@ export default function BookDialog({
 
   return (
     <dialog ref={ref} onClose={onClose} onCancel={onClose}>
-      <form onSubmit={submit}>
-        <h3>{book ? "編輯書籍" : "新增書籍"}</h3>
+      <form className="book-form" onSubmit={submit}>
+        <div className="dlg-top">
+          <h3>{book ? "編輯書籍" : "新增書籍"}</h3>
+          <button type="button" className="dlg-x" onClick={() => ref.current?.close()} aria-label="關閉" title="關閉">
+            <IconClose />
+          </button>
+        </div>
         {(form.rec_score !== null || form.rec_reason) && (
           <div className="rec-note">
             <span className="rec-note-head">
@@ -153,91 +175,123 @@ export default function BookDialog({
           </div>
         )}
 
-        {showLookup && (
-          <>
-            <label htmlFor="lookup">從 ISBN 或書名帶入資料</label>
-            <div className="lookup">
-              <input
-                id="lookup"
-                type="text"
-                value={query}
-                placeholder={form.title || "ISBN 或書名"}
-                autoComplete="off"
-                autoFocus={!book}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    search();
-                  }
-                }}
-              />
-              <button type="button" className="btn" onClick={search} disabled={searching}>
-                {searching ? "查詢中…" : "查詢"}
-              </button>
-            </div>
-            {lookupMsg && <div className="hint">{lookupMsg}</div>}
-            {results && results.length > 0 && (
-              <div className="results">
-                {results.map((r, i) => (
-                  <button type="button" key={i} className="result" onClick={() => pick(r)}>
-                    {r.cover_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img className="cover cover-sm" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
-                    ) : (
-                      <CoverFallback title={r.title} />
-                    )}
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span className="t" style={{ display: "block" }}>
-                        {r.title}
-                        {r.subtitle ? `：${r.subtitle}` : ""}
-                      </span>
-                      <span className="a" style={{ display: "block" }}>
-                        {[r.authors.join("、"), r.published_date, r.source === "google" ? "Google Books" : "Open Library"]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                      {r.description && <span className="d">{r.description}</span>}
-                    </span>
+        <section className="book-info">
+          {book && (
+            <button type="button" className="info-fold" aria-expanded={infoOpen} aria-controls="bookInfo" onClick={() => setInfoOpen(!infoOpen)}>
+              <Cover src={form.cover_url} title={form.title} id={book.id} />
+              <span className="main">
+                <span className="t">{form.title || "還沒填書名"}</span>
+                {form.author && <span className="a">{form.author}</span>}
+              </span>
+              <span className="more">
+                {infoOpen ? "收合" : "書籍資料"}
+                <IconChevron />
+              </span>
+            </button>
+          )}
+          {infoOpen && (
+            <div id="bookInfo">
+            {showLookup && (
+              <>
+                <label htmlFor="lookup">從 ISBN 或書名帶入資料</label>
+                <div className="lookup">
+                  <input
+                    id="lookup"
+                    type="text"
+                    value={query}
+                    placeholder={form.title || "ISBN 或書名"}
+                    autoComplete="off"
+                    autoFocus={!book}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        search();
+                      }
+                    }}
+                  />
+                  <button type="button" className="btn" onClick={search} disabled={searching}>
+                    {searching ? "查詢中…" : "查詢"}
                   </button>
-                ))}
-              </div>
+                </div>
+                {lookupMsg && <div className="hint">{lookupMsg}</div>}
+                {results && results.length > 0 && (
+                  <div className="results">
+                    {results.map((r, i) => (
+                      <button type="button" key={i} className="result" onClick={() => pick(r)}>
+                        {r.cover_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="cover cover-sm" src={r.cover_url} alt="" referrerPolicy="no-referrer" />
+                        ) : (
+                          <CoverFallback title={r.title} />
+                        )}
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <span className="t" style={{ display: "block" }}>
+                            {r.title}
+                            {r.subtitle ? `：${r.subtitle}` : ""}
+                          </span>
+                          <span className="a" style={{ display: "block" }}>
+                            {[r.authors.join("、"), r.published_date, r.source === "google" ? "Google Books" : "Open Library"]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                          {r.description && <span className="d">{r.description}</span>}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
-          </>
-        )}
 
-        <label htmlFor="fTitle">書名</label>
-        <input
-          id="fTitle"
-          type="text"
-          required
-          autoComplete="off"
-          autoFocus={!showLookup}
-          value={form.title}
-          onChange={(e) => set("title", e.target.value)}
-        />
-        <label htmlFor="fAuthor">作者</label>
-        <input id="fAuthor" type="text" autoComplete="off" value={form.author} onChange={(e) => set("author", e.target.value)} />
+            <label htmlFor="fTitle">書名</label>
+            <input
+              id="fTitle"
+              ref={titleRef}
+              type="text"
+              required
+              autoComplete="off"
+              value={form.title}
+              onChange={(e) => set("title", e.target.value)}
+            />
+            <label htmlFor="fAuthor">作者</label>
+            <input id="fAuthor" type="text" autoComplete="off" value={form.author} onChange={(e) => set("author", e.target.value)} />
+            <label htmlFor="fDesc">簡介（查不到時可以自己貼上）</label>
+            <textarea id="fDesc" value={form.description} onChange={(e) => set("description", e.target.value)} />
+            <label htmlFor="fCats">分類（用逗號或頓號分隔）</label>
+            <input id="fCats" type="text" value={categoriesText} onChange={(e) => setCategoriesText(e.target.value)} />
+            <div className="grid2">
+              <div>
+                <label htmlFor="fIsbn">ISBN</label>
+                <input id="fIsbn" type="text" inputMode="numeric" value={form.isbn} onChange={(e) => set("isbn", e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="fCover">封面網址</label>
+                <input id="fCover" type="url" value={form.cover_url} onChange={(e) => set("cover_url", e.target.value)} />
+              </div>
+            </div>
+            </div>
+          )}
+        </section>
 
-        <label>狀態</label>
-        <Seg label="狀態" options={STATUS_OPTS} value={form.status} onChange={setStatus} />
-        <label>評價</label>
+        <div className="field-label">狀態</div>
+        <Choice label="狀態" options={STATUS_OPTS} value={form.status} onChange={setStatus} />
+        <div className="field-label">評價</div>
         {canRate(form.status) ? (
-          <Seg label="評價" options={RATING_OPTS} value={fromRating(form.rating)} onChange={(v) => set("rating", toRating(v))} />
+          <Choice label="評價" options={RATING_OPTS} value={fromRating(form.rating)} onChange={(v) => set("rating", toRating(v))} />
         ) : (
           <p className="hint">完讀或棄讀後才能評價。</p>
         )}
 
         {form.status !== "want" && (
           <div className="grid2">
-            <div>
-              <label htmlFor="fStart">起讀日期</label>
-              <input id="fStart" type="date" value={form.started_at} onChange={(e) => set("started_at", e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="fDate">{form.status === "dropped" ? "棄讀日期" : form.status === "reading" ? "完讀日期（讀完再填）" : "完讀日期"}</label>
-              <input id="fDate" type="date" value={form.finished_at} onChange={(e) => set("finished_at", e.target.value)} />
-            </div>
+            <DateField label="起讀日期" value={form.started_at} onChange={(v) => set("started_at", v)} />
+            <DateField
+              label={form.status === "dropped" ? "棄讀日期" : form.status === "reading" ? "完讀日期（讀完再填）" : "完讀日期"}
+              value={form.finished_at}
+              onChange={(v) => set("finished_at", v)}
+              align="right"
+            />
           </div>
         )}
 
@@ -250,34 +304,22 @@ export default function BookDialog({
           value={form.highlight}
           onChange={(e) => set("highlight", e.target.value)}
         />
-        <label htmlFor="fWhy">為什麼想讀這本書？</label>
-        <textarea id="fWhy" className="short" value={form.why_read} onChange={(e) => set("why_read", e.target.value)} />
-        <label htmlFor="fOne">用一句話說明這本書</label>
-        <textarea id="fOne" className="short" value={form.one_line} onChange={(e) => set("one_line", e.target.value)} />
-        <label htmlFor="fWho">我會推薦這本書給誰？</label>
-        <textarea id="fWho" className="short" value={form.recommend_to} onChange={(e) => set("recommend_to", e.target.value)} />
         <label htmlFor="fNote">心得</label>
         <textarea
           id="fNote"
-          placeholder="補充其他感想，會讓推薦更準"
+          className="note"
+          aria-describedby="fNoteHelp"
+          placeholder="想到什麼就寫什麼"
           value={form.note}
           onChange={(e) => set("note", e.target.value)}
         />
-
-        <h4>書籍資料</h4>
-        <label htmlFor="fDesc">簡介（查不到時可以自己貼上）</label>
-        <textarea id="fDesc" value={form.description} onChange={(e) => set("description", e.target.value)} />
-        <label htmlFor="fCats">分類（用逗號或頓號分隔）</label>
-        <input id="fCats" type="text" value={categoriesText} onChange={(e) => setCategoriesText(e.target.value)} />
-        <div className="grid2">
-          <div>
-            <label htmlFor="fIsbn">ISBN</label>
-            <input id="fIsbn" type="text" inputMode="numeric" value={form.isbn} onChange={(e) => set("isbn", e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="fCover">封面網址</label>
-            <input id="fCover" type="url" value={form.cover_url} onChange={(e) => set("cover_url", e.target.value)} />
-          </div>
+        <div id="fNoteHelp" className="prompts">
+          寫不出來的時候，可以想想：
+          <ul>
+            {NOTE_PROMPTS.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
         </div>
 
         {error && <div className="err">{error}</div>}
@@ -287,9 +329,6 @@ export default function BookDialog({
             {confirmDelete ? "確定刪除？" : "刪除"}
           </button>
           <div className="right">
-            <button type="button" className="btn" onClick={onClose}>
-              取消
-            </button>
             <button type="submit" className="btn primary" disabled={saving}>
               {saving ? "儲存中…" : "儲存"}
             </button>
