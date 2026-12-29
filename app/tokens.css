@@ -67,6 +67,7 @@
   --ink-pen-blend: multiply;
   --marker: #f0dc92;
   --marker-alt: #e8c3b8;
+  --crayon: #e9bd3c;
   --shadow-sm: 0 1px 2px rgba(74, 62, 44, 0.06);
   --shadow-lg: 0 10px 30px rgba(74, 62, 44, 0.12);
 }
@@ -115,6 +116,7 @@
   --ink-pen-blend: screen;
   --marker: #6a5a2a;
   --marker-alt: #6b4a40;
+  --crayon: #c79a2e;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
 }

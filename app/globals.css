@@ -461,7 +461,10 @@ h2.marked { font: 600 22px/32px var(--font-serif); letter-spacing: .02em; }
 .j-date.ghost { color: var(--ink-subtle); font-weight: 500; }
 .j-days { font: 600 1em/1 var(--font-hand); color: var(--ink-muted); }
 /* 超級喜歡：手畫的星星 */
-.j-star { width: 1.5em; height: 1.5em; transform: rotate(var(--tilt-stamp)); fill: var(--marker); stroke: var(--ink-pen); stroke-width: 1.6; stroke-linejoin: round; }
+.j-title .t .end { white-space: nowrap; }
+.j-star { width: 1.15em; height: 1.15em; margin: -.3em 0 -.3em .22em; vertical-align: -.08em; transform: rotate(var(--tilt-stamp)); overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.j-star .crayon { stroke: var(--crayon); stroke-width: 2.2; }
+.j-star .pen { stroke: var(--ink-pen); stroke-width: 1.7; }
 /* 棄讀、不喜歡：蓋上去的印章 */
 .j-stamp {
   padding: .75em .5em; transform: rotate(var(--tilt-stamp));

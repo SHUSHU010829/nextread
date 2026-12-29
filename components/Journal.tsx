@@ -54,8 +54,8 @@ type Page = Book[] | "title";
 
 /** 這本書大約要寫幾行（含跟下一本之間空的一行）。 */
 function measure(b: Book, sheet: Sheet): number {
-  // 書名、作者、天數與標記，再加上最後那行「還沒寫下」
-  let lines = 4;
+  // 書名、作者、天數與標記
+  let lines = 3;
   const write = (text: string, prefix = 0) => {
     if (!text.trim()) return;
     for (const row of text.trim().split("\n")) {
