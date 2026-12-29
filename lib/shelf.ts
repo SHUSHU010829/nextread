@@ -176,6 +176,28 @@ export function bookToInput(b: Book): BookInput {
   };
 }
 
+/**
+ * 為什麼想讀、一句話說明、推薦給誰，現在只是寫心得時的提示，不再是三個欄位。
+ * 以前填過的答案搬進心得最前面，才不會打開編輯就看不到；要按儲存才會真的寫回去。
+ */
+export function answersIntoNote(input: BookInput): BookInput {
+  const answers = [
+    ["為什麼想讀", input.why_read],
+    ["一句話說明", input.one_line],
+    ["推薦給", input.recommend_to],
+  ]
+    .filter(([, text]) => text.trim())
+    .map(([label, text]) => `${label}：${text.trim()}`);
+  if (!answers.length) return input;
+  return {
+    ...input,
+    note: [...answers, input.note].filter((s) => s.trim()).join("\n"),
+    why_read: "",
+    one_line: "",
+    recommend_to: "",
+  };
+}
+
 /** 把查詢結果套進表單：書名作者以查詢結果為準，其他資料只覆蓋有值的欄位。 */
 export function applyLookup(input: BookInput, r: LookupResult): BookInput {
   return {

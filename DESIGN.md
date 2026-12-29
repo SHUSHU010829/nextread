@@ -264,6 +264,22 @@ CSS 變數名 = token 名（`var(--bg-surface)`）。**元件裡不准寫死 hex
 - 淡入 + 下移 4px（150ms）。鍵盤：↑↓ 移動、Enter / Space 選、Esc 關、Tab 離開；點外面關閉。
 - 選項 < 5 且要一眼看完 → 改用 radio 或 Tabs。行動裝置超長清單可用原生 `<select>`。
 
+### Choice（表單單選）
+- 2–5 個選項、要「填一個答案」時用（狀態、評價）。切換檢視或篩選才用 Tabs，兩者不混用。
+- 每個選項一格：高 36、`border-control`、`radius-md`、`label` 字級、`ink-muted`，前面 12px 圓點；格子間距 8，放不下就換行。
+- 選中：`brand-subtle` 底 + `brand` 外框與文字 + 實心圓點，不只靠顏色。用原生 radio，方向鍵可以切換。
+
+### DateField（日期）
+- 不用瀏覽器內建的日期選擇器。欄位外觀同輸入框，日期用 `data` 樣式（`2026-12-11`），右側 16px 月曆 icon；展開時邊框 `brand`。
+- 月曆：浮層樣式同 Select 選單，寬 288、每格高 36、從星期日開始、固定六週。選中 `brand` 實心，今天 `border-control` 外框，其他月份 `ink-subtle`。
+- 點標題的年月可以改成選月份，箭頭變成換年。底部「清除」「今天」用 ghost 按鈕。
+- 鍵盤：方向鍵移動、PageUp / PageDown 換月、Enter 選、Esc 只關月曆。
+
+### 編輯視窗
+- 關閉是右上角的 X，標題列黏在上緣；底部只有「刪除」與「儲存」。
+- 書名、作者、簡介等書籍資料放同一塊，編輯時預設收成一行（封面、書名、作者），新增時攤開。
+- 引導問題只當提示，放在輸入框底下（`body-sm` + `ink-subtle`），不做成欄位。
+
 ### Checkbox
 - 18×18、`radius-sm`、`border-control`；勾選時 `brand` 底 + `on-brand` 勾。
 - label 用肯定句（「寄送每週摘要」）。需要按「儲存」才生效的設定用 Checkbox。
