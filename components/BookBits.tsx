@@ -4,7 +4,6 @@
 import { useState } from "react";
 import { coverMaterial, hiResCover } from "@/lib/cover";
 import { RATING_LABEL, type Book, type Rating, type RatingKey } from "@/lib/types";
-import { IconLogo } from "./icons";
 
 /**
  * 書封（design/HANDOFF.md §4）。有封面圖就用圖，沒有就用材質色的 fallback：
@@ -69,26 +68,6 @@ export function RatingPill({ rating }: { rating: Rating }) {
   if (rating === null) return null;
   const key = String(rating) as RatingKey;
   return <span className={`pill r${key}`}>{rating === 2 ? "★ " : ""}{RATING_LABEL[key]}</span>;
-}
-
-/** 每個評價對應幾個亮起來的 logo（共三個）：超級喜歡三個、喜歡兩個、沒想法一個、不喜歡零個。 */
-const RATING_MARKS: Record<RatingKey, number> = { "2": 3, "1": 2, "0": 1, "-1": 0 };
-const MARK_SLOTS = [0, 1, 2];
-
-/** 用站台 logo 當評價標記，一格一格對應喜歡的程度。 */
-export function RatingLogos({ rating, size = 15 }: { rating: Rating; size?: number }) {
-  if (rating === null) return null;
-  const key = String(rating) as RatingKey;
-  const on = RATING_MARKS[key];
-  return (
-    <span className="rating-logos" data-rating={key} role="img" aria-label={`評價：${RATING_LABEL[key]}`} title={RATING_LABEL[key]}>
-      {MARK_SLOTS.map((i) => (
-        <span key={i} className={"mark" + (i < on ? "" : " off")}>
-          <IconLogo size={size} />
-        </span>
-      ))}
-    </span>
-  );
 }
 
 export function ScoreBadge({ score }: { score: number }) {

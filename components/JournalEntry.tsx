@@ -5,8 +5,8 @@
 // 只有書名（含日期那一行）可以點，點了就打開編輯；頁面其他地方留給翻頁。
 import { hashKey } from "@/lib/cover";
 import { formatDay, readingDays, readingPeriod } from "@/lib/shelf";
-import { STATUS_LABEL, type Book } from "@/lib/types";
-import { Cover, RatingLogos } from "./BookBits";
+import { RATING_LABEL, STATUS_LABEL, type Book } from "@/lib/types";
+import { Cover } from "./BookBits";
 
 const ASKS = [
   { key: "why_read", label: "為什麼想讀" },
@@ -15,6 +15,16 @@ const ASKS = [
 ] as const;
 
 const TAPES = ["marker", "rose", "blue"] as const;
+
+/** 超級喜歡：用筆畫的一顆星，中間塗上螢光筆。 */
+function Star() {
+  return (
+    <svg className="j-star" viewBox="0 0 24 24" role="img" aria-label={`評價：${RATING_LABEL["2"]}`}>
+      <title>{RATING_LABEL["2"]}</title>
+      <path d="M12.3 2.4 14.9 8.6 21.8 9.1 16.5 13.7 18.3 20.6 12.1 16.9 6 20.9 7.4 13.9 2.3 9.4 9.2 8.7Z" />
+    </svg>
+  );
+}
 
 /** 從雜湊值的某幾個位元取出 -max ~ max 的角度。 */
 function tilt(hash: number, shift: number, max: number): string {
@@ -53,7 +63,9 @@ export default function JournalEntry({ book, onOpen }: { book: Book; onOpen: (b:
         {book.author && <span className="a">{book.author}</span>}
         <span className="j-meta">
           {days !== null && <span className="j-days">共 {days} 天</span>}
-          <RatingLogos rating={book.rating} />
+          {/* 只標記特別的：超級喜歡一顆星，不喜歡和棄讀蓋章；喜歡、沒想法就不標 */}
+          {book.rating === 2 && <Star />}
+          {book.rating === -1 && <span className="j-stamp">{RATING_LABEL["-1"]}</span>}
           {book.status !== "read" && <span className="j-stamp">{STATUS_LABEL[book.status]}</span>}
         </span>
       </div>
